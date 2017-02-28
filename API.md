@@ -1,4 +1,4 @@
-##ニコニコ動画に関する主なＡＰＩの仕様まとめ
+#ニコニコ動画に関する主なＡＰＩの仕様まとめ
 
 このライブライ内で使用したＡＰＩ？の仕様や応答は、
 使用している各クラスのJavaDocにも簡単に説明があります。
@@ -23,17 +23,17 @@
 	accept: \*/\*  
 	accept-language: ja  
 ***
-##ログイン
-###RequestURL  
+#ログイン
+##RequestURL  
 https://account.nicovideo.jp/api/v1/login?show_button_twitter=1&site=niconico&show_button_facebook=1&next_url={0}    
 {0} : ログイン成功後にアクセスするURL、ただし空文字でもＯＫ
-###Method   
+##Method   
 **POST**  
 postするパラメータは以下の二つ  
 mail_tel={1}　password={2}  
 {1} : 登録してある有効なアカウントのメールアドレス  
 {2} : アカウントのパスワード  
-###Response
+##Response
 通信に成功すれば302 Foundが得られるはず   
 ログイン成功の可否によって応答ヘッダLocationとSet-Cookieの値が変わる
 
