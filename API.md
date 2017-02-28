@@ -14,6 +14,9 @@
 
 * レスポンスのXMLやJSONは可読性向上のため適宜スペースや改行を加えてあります
 
+* パラメータをPOSTする代わりにクエリに&で連結してGETしてもいいです。  
+ただ、そうすると.....?{name}={value}&....&{name}={value}と長くなり見た目が悪いだけの理由です。
+
 * 各APIに関して以下の方法で挙動を確認しました。
 
     Android + org.apache.http.*
@@ -23,18 +26,22 @@
 	accept: \*/\*  
 	accept-language: ja  
 ***
+
 ##ログイン
+
 ###RequestURL  
 
 https://account.nicovideo.jp/api/v1/login?show_button_twitter=1&site=niconico&show_button_facebook=1&next_url={0}    
 {0} : ログイン成功後にアクセスするURL、ただし空文字でもＯＫ
+
 ###Method   
 
 **POST**  
 postするパラメータは以下の二つ  
 mail_tel={1}　password={2}  
 {1} : 登録してある有効なアカウントのメールアドレス  
-{2} : アカウントのパスワード  
+{2} : アカウントのパスワード 
+ 
 ###Response
 
 通信に成功すれば302 Foundが得られるはず   
