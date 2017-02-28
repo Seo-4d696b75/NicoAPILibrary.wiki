@@ -77,14 +77,16 @@ user_session=user_session_{userID}_****************
 
 2. マイページから取得する方法
 
-***RequestURL
+###RequestURL
 
 http://www.nicovideo.jp/my
 
-***Method
+###Method
  
 **GET**
 ログイン状態のCookieをセットすること
+
+###Response
 
 レスポンスのHTMLから以下のような部分を探せば、
 
@@ -109,18 +111,18 @@ http://www.nicovideo.jp/my
 
 (1)静画APIを叩く
 
-***RequestURL
+###RequestURL
 
 http://seiga.nicovideo.jp/api/user/info?id={5}
 {5} : userID
 
-***Method 
+###Method 
 
 **GET**
 
-***Response
+###Response
 
-<?xml version="1.0" encoding="UTF-8" ?>
+    <?xml version="1.0" encoding="UTF-8" ?>
 <response>
 	<user>
 		<id>{userID}</id>
@@ -132,15 +134,15 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 
 (2)投稿動画RSSから取得
 
-***RequestURL
+###RequestURL
 
  http://www.nicovideo.jp/user/{5}/video?rss=2.0
 
-***Method
+###Method
 
 **GET**
 
-***Response
+###Response
 
 <?xml version="1.0" encoding="utf-8" ?>
 <rss version="2.0">
@@ -165,15 +167,15 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 
 (3)プロフィールから取得
 
-***RequestURL
+###RequestURL
 
 http://ext.nicovideo.jp/thumb_user/{5}
 
-***Method
+###Method
 
 **GET**
 
-***Response
+###Response
 
 プロフィールページのHTML
 
