@@ -18,10 +18,10 @@
 
     Android + org.apache.http.*
 
-    Windows + Advanced REST client (Chromeの拡張機能)
-	要求ヘッダは
-	accept: */*
-	accept-language: ja
+    Windows + Advanced REST client (Chromeの拡張機能)  
+	要求ヘッダは  
+	accept: \*/\*  
+	accept-language: ja  
 
 ***
 
