@@ -67,6 +67,125 @@ Locationには{0}に渡したURLが入っている
 
 ##ユーザ情報
 
+ユーザを一意に区別する基本的な値はUserIDでしょう。
+
+1. UserIDの簡単な取得方法
+
+    ログイン状態でCookieの値を確認するだけで、  
+user_session=user_session_{userID}_****************  
+から分かる。
+
+2. マイページから取得する方法
+
+***RequestURL
+
+http://www.nicovideo.jp/my
+
+***Method
+ 
+**GET**
+ログイン状態のCookieをセットすること
+
+レスポンスのHTMLから以下のような部分を探せば、
+
+    var User = { id: {0}, age: {1}, isPremium: {2}, isOver18: {3}, isMan: {4} };
+
+{0} : (int)UserID  
+{1} : (int)登録してある年齢  
+{2} : (boolean)プレミアム会員か否か　(true/false)  
+{3} : (boolean)１８歳以上か  
+{4} : (boolean)男性か否か
+
+と分かる。またユーザ名を取得するには
+
+    <span id="siteHeaderUserNickNameContainer">{UserName}</span>
+
+を探せばいい。  
+ユーザに関する情報を取得する方法は他にも多数存在するが、  
+後述のアイコンＵＲＬなども含めてまとめて取得するには、  
+このようにマイページのHTMLを解析するのが手っ取り早い。
+
+3. UsrIDが既知な状況からUserNameを以下のように取得するのも可能  
+
+(1)静画APIを叩く
+
+***RequestURL
+
+http://seiga.nicovideo.jp/api/user/info?id={5}
+{5} : userID
+
+***Method 
+
+**GET**
+
+***Response
+
+<?xml version="1.0" encoding="UTF-8" ?>
+<response>
+	<user>
+		<id>{userID}</id>
+		<nickname>{userName}</nickname>
+ 	</user>
+</response>
+
+特別ログインなど必要ないが、条件不明で取得に失敗することもある
+
+(2)投稿動画RSSから取得
+
+***RequestURL
+
+ http://www.nicovideo.jp/user/{5}/video?rss=2.0
+
+***Method
+
+**GET**
+
+***Response
+
+<?xml version="1.0" encoding="utf-8" ?>
+<rss version="2.0">
+	<channel>
+		<title>{userName}さんの投稿動画‐ニコニコ動画</title>
+		<link>......</link>
+		<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/user/{5}/video?rss=2.0" />
+		<description>{userName}さんが公開している投稿動画の一覧</description>
+		<pubDate>Sat, 23 Jul 2016 09:35:38 +0900</pubDate>
+		<lastBuildDate>Sat, 23 Jul 2016 09:35:38 +0900</lastBuildDate>
+		<generator>ニコニコ動画</generator>
+		<dc:creator>{userName}</dc:creator>
+		<language>ja-jp</language>
+		<copyright>(c) DWANGO Co., Ltd.</copyright>
+		<docs>http://blogs.law.harvard.edu/tech/rss</docs>
+		<item>
+			......
+		</item>
+	</channel>
+</rss>
+ただし、投稿動画の公開設定によっては取得できない。
+
+(3)プロフィールから取得
+
+***RequestURL
+
+http://ext.nicovideo.jp/thumb_user/{5}
+
+***Method
+
+**GET**
+
+***Response
+
+プロフィールページのHTML
+
+レスポンスのHTMLから
+
+    <title>{userName}さんのプロフィール‐ニコニコ動画</title>
+
+を探す。ただし、プロフィールの公開設定によっては取得できない
+
+参考：  
+[[Hatena Blog]ニコニコ動画で、ユーザーIDからニックネーム（ユーザーネーム）を取得する](http://7cc.hatenadiary.jp/entry/nico-user-id-to-name)  
+確認　on 2017.02.25
 
 
 
