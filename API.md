@@ -69,7 +69,7 @@ Locationには{0}に渡したURLが入っている
 
 ユーザを一意に区別する基本的な値はUserIDでしょう。
 
-##1.UserIDの簡単な取得方法
+##1. UserIDの簡単な取得方法
 
 ログイン状態でCookieの値を確認するだけで、  
     user_session=user_session_{userID}_****************  
@@ -107,13 +107,13 @@ http://www.nicovideo.jp/my
 後述のアイコンＵＲＬなども含めてまとめて取得するには、  
 このようにマイページのHTMLを解析するのが手っ取り早い。
 
-##3. UsrIDが既知な状況からUserNameを以下のように取得するのも可能  
+##3. UsrIDが既知からUserNameを取得する
 
 ###(1)静画APIを叩く
 
 ###RequestURL
 
-http://seiga.nicovideo.jp/api/user/info?id={5}
+http://seiga.nicovideo.jp/api/user/info?id={5}  
 {5} : userID
 
 ###Method 
@@ -122,13 +122,13 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 
 ###Response
 
-    <?xml version="1.0" encoding="UTF-8" ?>
-    <response>
-	<user>
-		<id>{userID}</id>
-		<nickname>{userName}</nickname>
- 	</user>
-    </response>
+	<?xml version="1.0" encoding="UTF-8" ?>
+	<response>
+		<user>
+			<id>{userID}</id>
+			<nickname>{userName}</nickname>
+ 		</user>
+	</response>
 
 特別ログインなど必要ないが、条件不明で取得に失敗することもある
 
@@ -144,25 +144,25 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 
 ###Response
 
-    <?xml version="1.0" encoding="utf-8" ?>
-    <rss version="2.0">
-	<channel>
-		<title>{userName}さんの投稿動画‐ニコニコ動画</title>
-		<link>......</link>
-		<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/user/{5}/video?rss=2.0" />
-		<description>{userName}さんが公開している投稿動画の一覧</description>
-		<pubDate>Sat, 23 Jul 2016 09:35:38 +0900</pubDate>
-		<lastBuildDate>Sat, 23 Jul 2016 09:35:38 +0900</lastBuildDate>
-		<generator>ニコニコ動画</generator>
-		<dc:creator>{userName}</dc:creator>
-		<language>ja-jp</language>
-		<copyright>(c) DWANGO Co., Ltd.</copyright>
-		<docs>http://blogs.law.harvard.edu/tech/rss</docs>
-		<item>
-			......
-		</item>
-	</channel>
-    </rss>
+	<?xml version="1.0" encoding="utf-8" ?>
+	<rss version="2.0">
+		<channel>
+			<title>{userName}さんの投稿動画‐ニコニコ動画</title>
+			<link>......</link>
+			<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/user/{5}/video?rss=2.0" />
+			<description>{userName}さんが公開している投稿動画の一覧</description>
+			<pubDate>Sat, 23 Jul 2016 09:35:38 +0900</pubDate>
+			<lastBuildDate>Sat, 23 Jul 2016 09:35:38 +0900</lastBuildDate>
+			<generator>ニコニコ動画</generator>
+			<dc:creator>{userName}</dc:creator>
+			<language>ja-jp</language>
+			<copyright>(c) DWANGO Co., Ltd.</copyright>
+			<docs>http://blogs.law.harvard.edu/tech/rss</docs>
+			<item>
+				......
+			</item>
+		</channel>
+	</rss>
 ただし、投稿動画の公開設定によっては取得できない。
 
 ###(3)プロフィールから取得
