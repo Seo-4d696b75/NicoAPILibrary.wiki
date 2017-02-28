@@ -14,6 +14,15 @@
 
 * レスポンスのXMLやJSONは可読性向上のため適宜スペースや改行を加えてあります
 
+* 各APIに関して以下の方法で挙動を確認しました。
+
+    Android + org.apache.http.*
+
+    Windows + Advanced REST client (Chromeの拡張機能)
+	要求ヘッダは
+	accept: */*
+	accept-language: ja
+
 ***
 
 
