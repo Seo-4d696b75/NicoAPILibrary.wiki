@@ -69,24 +69,24 @@ Locationには{0}に渡したURLが入っている
 
 ユーザを一意に区別する基本的な値はUserIDでしょう。
 
-1. UserIDの簡単な取得方法
+###1.UserIDの簡単な取得方法
 
     ログイン状態でCookieの値を確認するだけで、  
 user_session=user_session_{userID}_****************  
 から分かる。
 
-2. マイページから取得する方法
+###2. マイページから取得する方法
 
-###RequestURL
+####RequestURL
 
 http://www.nicovideo.jp/my
 
-###Method
+####Method
  
 **GET**
 ログイン状態のCookieをセットすること
 
-###Response
+####Response
 
 レスポンスのHTMLから以下のような部分を探せば、
 
@@ -123,12 +123,12 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 ###Response
 
     <?xml version="1.0" encoding="UTF-8" ?>
-<response>
+    <response>
 	<user>
 		<id>{userID}</id>
 		<nickname>{userName}</nickname>
  	</user>
-</response>
+    </response>
 
 特別ログインなど必要ないが、条件不明で取得に失敗することもある
 
