@@ -24,10 +24,11 @@
 	accept-language: ja  
 ***
 ##ログイン
-* RequestURL  
+###RequestURL  
 https://account.nicovideo.jp/api/v1/login?show_button_twitter=1&site=niconico&show_button_facebook=1&next_url={0}    
 	{0} : ログイン成功後にアクセスするURL、ただし空文字でもＯＫ
-* Method   POST  
+###Method   
+        POST  
 	postするパラメータは以下の二つ  
 	mail_tel={1}　password={2}  
 	{1} : 登録してある有効なアカウントのメールアドレス  
@@ -50,7 +51,7 @@ Locationには{0}に渡したURLが入っている
 (Cookieにmail_for_retry={postしたアドレス}がセットされている模様)
 
 参考：  
-[[teratail]Java_ニコニコ動画へのログイン](https://teratail.com/questions/31972)
+[[teratail]Java_ニコニコ動画へのログイン](https://teratail.com/questions/31972)  
 [[夏研ブログ]HTTP POST/GET クッキー認証によるWebサイトへのログイン (Android, Java)](http://c-loft.com/blog/?p=1196)  
 確認 on 2017.02.25
 
