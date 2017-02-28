@@ -23,3 +23,5 @@ Welcome to the NicoAPILibrary wiki!
 ##ニコニコ動画API仕様まとめ
 
 このライブライ内で使用したＡＰＩ？の仕様や応答を備忘録的にまとめた
+
+[[APIまとめ|API]]
