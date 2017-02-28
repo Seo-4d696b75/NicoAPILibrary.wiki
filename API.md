@@ -1,4 +1,4 @@
-##ニコニコ動画に関する主なＡＰＩの仕様まとめ
+#ニコニコ動画に関する主なＡＰＩの仕様まとめ
 
 このライブライ内で使用したＡＰＩ？の仕様や応答は、
 使用している各クラスのJavaDocにも簡単に説明があります。
@@ -27,7 +27,7 @@
 	accept-language: ja  
 ***
 
-##ログイン
+#ログイン
 
 ###RequestURL  
 
@@ -65,28 +65,28 @@ Locationには{0}に渡したURLが入っている
 [[夏研ブログ]HTTP POST/GET クッキー認証によるWebサイトへのログイン (Android, Java)](http://c-loft.com/blog/?p=1196)  
 確認 on 2017.02.25
 
-##ユーザ情報
+#ユーザ情報
 
 ユーザを一意に区別する基本的な値はUserIDでしょう。
 
-###1.UserIDの簡単な取得方法
+##1.UserIDの簡単な取得方法
 
-    ログイン状態でCookieの値を確認するだけで、  
-user_session=user_session_{userID}_****************  
+ログイン状態でCookieの値を確認するだけで、  
+    user_session=user_session_{userID}_****************  
 から分かる。
 
-###2. マイページから取得する方法
+##2. マイページから取得する方法
 
-####RequestURL
+###RequestURL
 
 http://www.nicovideo.jp/my
 
-####Method
+###Method
  
 **GET**
 ログイン状態のCookieをセットすること
 
-####Response
+###Response
 
 レスポンスのHTMLから以下のような部分を探せば、
 
@@ -107,9 +107,9 @@ http://www.nicovideo.jp/my
 後述のアイコンＵＲＬなども含めてまとめて取得するには、  
 このようにマイページのHTMLを解析するのが手っ取り早い。
 
-3. UsrIDが既知な状況からUserNameを以下のように取得するのも可能  
+##3. UsrIDが既知な状況からUserNameを以下のように取得するのも可能  
 
-(1)静画APIを叩く
+###(1)静画APIを叩く
 
 ###RequestURL
 
@@ -132,7 +132,7 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 
 特別ログインなど必要ないが、条件不明で取得に失敗することもある
 
-(2)投稿動画RSSから取得
+###(2)投稿動画RSSから取得
 
 ###RequestURL
 
@@ -144,8 +144,8 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 
 ###Response
 
-<?xml version="1.0" encoding="utf-8" ?>
-<rss version="2.0">
+    <?xml version="1.0" encoding="utf-8" ?>
+    <rss version="2.0">
 	<channel>
 		<title>{userName}さんの投稿動画‐ニコニコ動画</title>
 		<link>......</link>
@@ -162,10 +162,10 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 			......
 		</item>
 	</channel>
-</rss>
+    </rss>
 ただし、投稿動画の公開設定によっては取得できない。
 
-(3)プロフィールから取得
+###(3)プロフィールから取得
 
 ###RequestURL
 
