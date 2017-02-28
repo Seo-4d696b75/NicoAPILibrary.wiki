@@ -22,11 +22,39 @@
 	要求ヘッダは  
 	accept: \*/\*  
 	accept-language: ja  
-
 ***
+##ログイン
+* RequestURL  
+https://account.nicovideo.jp/api/v1/login?show_button_twitter=1&site=niconico&show_button_facebook=1&next_url={0}    
+	{0} : ログイン成功後にアクセスするURL、ただし空文字でもＯＫ
+* Method   POST  
+	postするパラメータは以下の二つ  
+	mail_tel={1}　password={2}  
+	{1} : 登録してある有効なアカウントのメールアドレス  
+	{2} : アカウントのパスワード  
+	
+通信に成功すれば302 Foundが得られるはず   
+ログイン成功の可否によって応答ヘッダLocationとSet-Cookieの値が変わる
 
-###ログイン
+ログインに成功すると以下のCookieが新たに取得できます。  
+user_session=user_session_{userID}_****************  
+user_session_secure=**********************          (*文字数は適当)  
+Locationには{0}に渡したURLが入っている  
+{0}を省略した場合は <http://www.nicovideo.jp/>に誘導される  
 
-####asf
+以降のログインセッションが必要なAPIにリクエストするときはこのCookieをセットすればよい
+
+不正なパスワードやメールアドレスをPostしてログインに失敗すると  
+<https://account.nicovideo.jp/login?site=niconico&next_url=&facebook=1&message=cant_login&twitter=1>  
+に誘導される  
+(Cookieにmail_for_retry={postしたアドレス}がセットされている模様)
+
+参考：  
+[[teratail]Java_ニコニコ動画へのログイン](https://teratail.com/questions/31972)
+[[夏研ブログ]HTTP POST/GET クッキー認証によるWebサイトへのログイン (Android, Java)](http://c-loft.com/blog/?p=1196)  
+確認 on 2017.02.25
+
+
+
 
 
