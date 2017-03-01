@@ -1152,3 +1152,131 @@ http://www.nicovideo.jp/api/mylist/copy
 [ニコニコ動画のAPIまとめ](http://efcl.info/niconicoapi/)  
 [あたご型護衛艦日記](http://d.hatena.ne.jp/aTaGo/20100811/1281552243)  
 確認　on 2017.02.26-27
+
+#関連動画の取得
+
+ログイン不要で以下からおすすめ動画を取得
+
+###RequestURL
+
+http://flapi.nicovideo.jp/api/getrelation?page={0}&video={3}  
+		{0} : 整数、詳細不明  
+		{3} : 動画ＩＤ，またはスレッドＩＤ
+###Method
+
+**GET**
+
+###Response
+
+	<related_video status="ok">
+		<total_count>{(int)??}</total_count>
+		<page_count>{(int)??}</page_count>
+		<data_count>{(int)取得した動画数}</data_count>
+		<type>recommend</type>
+		<video>
+			<url>http://www.nicovideo.jp/watch/{動画ＩＤ}</url>
+			<thumbnail>{動画サムネイル画像URL}</thumbnail>
+			<title>{動画タイトル}</title>
+			<view>{再生数}</view>
+			<comment>{コメント数}</comment>
+			<mylist>{マイリス数}</mylist>
+			<length>{動画長さsec}</length>
+			<time>{投稿日時}</time>
+		</video>
+		.............
+	</related_video>
+
+＊日時の表現形式はUNIX時間(long)
+
+不正な動画ＩＤなど指定して失敗すると
+
+	<related_video status="fail">
+		<error>
+			<code>PARAMERROR</code>
+			<description>パラメータが不正です</description>
+		</error>
+	</related_video>
+
+＊以下のようにソート方法を指定できるらしい情報もあったが確認できなかった。
+
+RequestURL; http://flapi.nicovideo.jp/api/getrelation?page={0}&sort={1}&order={2}&video={3}  
+		{1} : ソートパラメータ p:おすすめ度　r:コメント数　v:再生数 m:マイリス数 f:投稿日時  
+		{2} : ソートの順序 d:降順 a:昇順
+	
+参考；  
+[[Hatena::Diary]ニコニコ動画のAPIのメモ](http://d.hatena.ne.jp/picas/20080202/1201955339)  
+確認 on 2017.02.27
+
+#動画検索
+
+数少ない公開API『スナップショット検索API v2』 を使う
+
+[検索ＡＰＩの公開ガイドライン](http://site.nicovideo.jp/search-api-docs/snapshot.html)
+
+簡単にメモ書き
+
+###RequestURL
+
+http://api.search.nicovideo.jp/api/v2/snapshot/video/contents/search
+
+###Method
+
+**POST**  
+postするパラメータ（クエリに＆で連結してGETしてもいい）   
+q={0}  targets={1}  fields={2}  filters[{3}][{4}]={5}.... _sort={6}  _offset={7}  _limit={8}  _context={9}
+
+{0} : 検索キーワード　以下の書式に従うこと  
+and検索：半角空白で連結  
+or検索："OR"で区切る（前後に半角空白を入れること）  
+not検索："-"をキーワードの前に連結（間に空白は入れない）  
+＊空白を検索キーワードに含める場合は””で囲む  
+＊演算子and,orは等位で前から順に評価する
+
+{1} : 検索対象フィールド  
+{2} : レスポンスに含むフィールド値、複数指定可能　（省略可能）  
+{1}で指定されたフィールドに対して検索され、{2}の値をＪＳＯＮで返される  
+複数を指定するには、","半角カンマで区切る  
+フィールド値；  
+contentId,title,description,tags,categoryTags,viewCounter,mylistCounter,  
+commentCounter,startTime,lastCommentTime,lengthSenconds
+  
+{3,4,5}:フィルター指定	（省略可能）  
+{3} : フィルター対象のフィールド  
+{4} : フィルターパラメータ    
+{5} : フィルター検索の値   
+特定の値に一致するかで検索：filters[field0][0]=val0&filters[field0][1]=val1  
+範囲で検索：filters[field1][gt]=val0&filters[field1][lt]=val1(両端の値は含まず)  
+範囲の値も含めたい場合gteとlteを使用します
+
+{6} : レスポンスのソート方法をフィールド値で指定    
+そのまま,または"-"を前に連結すると降順、"+"を連結すると昇順
+
+{7} : 取得オフセット　（省略可能）  
+{8} : 最大レスポンス数　（省略可能）  
+{9} : アプリケーション名
+
+###Response
+
+	{
+	"meta":{
+		"status":200,
+		"totalCount":{ヒット数},
+		"id":"{???}"
+	},
+	"data":[
+		{
+		"startTime":"{投稿日時}",
+		"description":"{動画説明}",
+		"mylistCounter":{マイリス数},
+		"lengthSeconds":{動画長さ},
+		"viewCounter":{再生数},
+		"contentId":"{動画ＩＤ}",
+		"title":"{動画タイトル}",
+		"commentCounter":{コメント数}
+		},
+		..............
+		]
+	}
+
+＊日時の表示形式はISO 8601の拡張形"yyyy-MM-dd'T'HH:mm:ss'+90:00'"  
+　タイムゾーンは固定の模様？
