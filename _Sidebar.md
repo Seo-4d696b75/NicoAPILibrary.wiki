@@ -1,4 +1,4 @@
-[TOP](home)
+[TOP](Home)  
 [APIまとめ](API)
 * [ログイン](API#ログイン)
 * [ユーザ情報](API#ユーザ情報)
