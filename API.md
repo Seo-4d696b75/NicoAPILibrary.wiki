@@ -753,3 +753,402 @@ http://www.nicovideo.jp/api/deflist/list
 [ニコニコ解析メモ](https://ja.osdn.net/projects/nicolib/wiki/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E8%A7%A3%E6%9E%90%E3%83%A1%E3%83%A2)  
 [あたご型護衛艦日記](http://d.hatena.ne.jp/aTaGo/20100811/1281552243)  
 確認　on 2017.02.26
+
+#マイリスト・とりあえずマイリストの編集
+
+以下の一連の作業にはログインが必要で  
+まず変更を加えるのに必要なトークン（"NicoAPI.token"）を取得する  
+この時必ずしも注目している動画のＩＤを用いなくても構わない
+
+###RequestURL
+
+http://www.nicovideo.jp/mylist_add/video/{0}  
+	{0} : なんでもいいから動画ＩＤ
+
+###Method
+
+**GET**
+
+###Response
+
+マイリス登録ページのHTMLが返されるので  
+
+    NicoAPI.token = '{token}';
+
+を探せばトークンを取得完了  
+
+ログインしないでアクセスすると  
+"エラーが発生しました　ログインしてください。"ページのHTMLが返る
+
+トークンを取得したら実際に変更を加えていく。  
+失敗時には共通して以下のJSONが返る
+
+	{
+	"error":
+		{
+		"code":"{エラーコード(String)}",
+		"description":"{エラーの説明}"
+		},
+	"status":"fail"
+	}
+
+* JSON形式だが2byte文字はUTF-16にエンコードされているので適宜デコードする
+
+|エラー原因|code|description|
+|:--|:--|:--|
+|ログインしていない|NOAUTH|認証できませんでした|
+|スレッドＩＤで指定した動画が存在しない|NONEXIST|アイテムが存在しません|
+|NicoAPI.tokenが不正な値|INVALIDTOKEN|不正なトークンです|
+|スレッドＩＤで指定した動画がすでに登録されている|EXIST|すでに登録されています|
+|パラメータの値が不正または必要なパラメータが欠けている|PARAMERROR|パラメータエラー|
+|トークンが古い|EXPIRETOKEN|期限切れのトークンです|
+
+##1. とりあえずマイリスへの登録
+
+###RequestURL
+
+http://www.nicovideo.jp/api/deflist/add
+
+###Method
+
+**POST**  
+	次のパラメータをPOSTする  
+	item_id={1}  description={2}  token={3}  
+	{1} : 追加したい動画のスレッドＩＤ（動画ＩＤではない）  
+	{2} : コメント（省略可能）  
+	{3} : NicoAPI.token
+
+###Response
+
+成功時には以下のJSONが返る  
+``{"status":"ok"}``
+
+##2. マイリスへの登録
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylist/add
+
+###Method
+
+**POST**
+	POSTするパラメータはとりあえずマイリスの場合とほぼ同様だが、  
+	登録先のマイリスをＩＤで指定する  
+	item_id={1}  description={2}  token={3}  gruop_id={4}  
+	{1} : 追加したい動画のスレッドＩＤ（動画ＩＤではない）  
+	{2} : コメント（省略可能）  
+	{3} : NicoAPI.token    
+	{4} : 登録先のマイリスID
+
+###Response
+
+成功時には以下のJSONが返る  
+``{"status":"ok"}``
+
+##3. マイリスの追加
+
+どの動画でもいいから、登録時と同じ要領でNicoAPI.tokenを適当に取ってくる
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylistgroup/add
+
+###Method
+
+**POST**  
+	POSTするパラメータ  
+	token={3}  name={5}  pulic={6}  icon_id={7}  default_sort={8}  description={9}  
+	{3} : NicoAPI.token  
+	{5} : マイリス名（既存マイリス名と重複可能、空文字ＯＫ）  
+	{6} : 公開設定 0:false 1:true  
+	{7} : アイコンの指定(int)  
+	{8} : ソートパラメータ(int)  
+	{9} : マイリストの説明（空文字可能、パラメータ自体省略可能）  
+	＊パラメータの詳細は＜マイリスの取得＞参照
+
+###Response
+
+成功するとマイリスＩＤを教えてくれる  
+``{"id":{マイリスＩＤ},"status":"ok"}``
+
+##4. とりあえずマイリスの動画情報編集
+
+各動画の説明(コメント)を上書きできる  
+対象の動画のNicoAPI.tokenを用意してから以下のようにする
+
+###RequestURL
+
+http://www.nicovideo.jp/api/deflist/update
+
+###Method
+
+**POST**  
+	POSTするパラメータ  
+	item_id={1}  token={3}  description={2}  
+	{1} : 対象動画のスレッドＩＤ  
+	{3} : NicoAPI.token  
+	{2} : とりあえずマイリストでの説明・コメント（空文字可能、パラメータ自体は省略不可）
+
+###Response
+
+成功すると  
+``{"status":"ok"}``
+
+##5. とりあえずマイリスからの削除
+
+適当にNicoAPI.token用意してから以下のようにPOST  
+パラメータid_listは二次元配列で扱われるようで、  
+インデックスはそれぞれコンテンツ種類(int),複数指定時の添え字の模様  
+以下のようにまとめて複数も削除できる
+
+###RequestURL
+
+http://www.nicovideo.jp/api/deflist/delete
+
+###Method
+
+**POST**  
+	POSTするパラメータ  
+	token={3}  id_list[{10}][0]={1}  id_list[{10}][1]={1} .....  
+	{1} : 対象動画のスレッドＩＤ  
+	{3} : NicoAPI.token  
+	{10} : コンテンツ種類(int) 動画:0
+
+###Reponse
+
+``{"delete_count":{11},"status":"ok"}``
+
+{11} : 削除した動画数　  
+パラメータの形式が適正でも削除済みや存在しない動画スレッドＩＤを渡して失敗すると0
+
+パラメータid_listの配列インデックスを囲む角括弧がおかしいと  
+500 Internal Server Error　　を投げる
+
+##6. とりあえずマイリスからの移動
+
+削除と同じ要領で複数指定可能
+
+###RequestURL
+
+http://www.nicovideo.jp/api/deflist/move
+
+###Method
+
+**POST**  
+	POSTするパラメータ  
+	token={3}  target_group_id={12}  id_list[{10}][0]={1}  id_list[{10}][1]={1} .....  
+	{1} : 対象動画のスレッドＩＤ  
+	{3} : NicoAPI.token  
+	{10} : コンテンツ種類(int) 動画:0  
+	{12} : 対象マイリスＩＤ  
+
+###Reponse
+
+	{
+	"matches":{			##検出された移動元動画
+		"item":[
+			{
+			"type":{10},
+			"id":{1}
+			},
+			........
+		]
+	},
+	"duplicates":{		##検出された移動元と先での重複動画
+		"item":[
+			{
+			"type":{10},
+			"id":{1}
+			},
+			........
+		]
+	},
+	"targets"{			##移動した動画
+		"item":[
+			{
+			"type":{10},
+			"id":{1}
+			},
+			........
+		]
+	},
+	"status":"ok"
+	}
+
+ステータスコードが"ok"でも重複などの関係で実は移動に失敗している可能性もあるので注意  
+実在しない、マイリスに存在しない不正なスレッドＩＤを指定しても"matches"されないだけでステータスは"ok"
+
+##7. とりあえずマイリスからの複製
+
+移動と全く同じ作業、唯一の違いはPOST先のみ
+
+###RequestURL
+
+http://www.nicovideo.jp/api/deflist/copy
+
+##8. マイリストの編集
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylistgroup/update
+
+###Method
+**POST**  
+	POSTするパラメータ  
+	token={3}  name={5}  public={6}  icon_id={7}  default_sort={8}  description={9}  group_id={12}   
+	{3} : NicoAPI.token  
+	{5} : マイリス名（既存マイリス名と重複可能、空文字可能、パラメータ自体省略可能）  
+	{6} : 公開設定 0:false 1:true（パラメータ省略可能）  
+	{7} : アイコンの指定(int)（パラメータ省略可能）  
+	{8} : ソートパラメータ(int)（パラメータ省略可能）  
+	{9} : マイリストの説明（空文字可能、パラメータ自体省略可能）   
+	{12} : 対象マイリスＩＤ  
+	＊パラメータの詳細は＜マイリスの取得＞参照  
+	＊{5}~{9}全て省略するとパラメータエラーになる  
+
+###Reponse
+
+成功すると  
+``{"status":"ok"}``
+
+##9. マイリスの削除
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylistgroup/delete
+
+###Method
+
+**POST**  
+	POSTするパラメータ  
+	token={3}  group_id={12}   
+	{3} : NicoAPI.token  
+	{12} : 対象マイリスID
+
+###Reponse
+
+成功すると  
+``{"status":"ok"}``
+
+##10. マイリス内の動画をソート
+
+パラメータgroup_id_listは一次元配列で扱われるようで、以下のように複数のマイリス内をまとめてソートできる
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylistgroup/sort
+
+###Method
+
+**POST**  
+	POSTするパラメータ  
+	token={3}  group_id_list[0]={12}  group_id_list[1]={12} ........  
+	{3} : NicoAPI.token  
+	{12} : 対象マイリスＩＤ
+
+###Reponse
+
+成功すると
+
+	{
+	"group_id_list":[{12},{12}.....],
+	"status":"ok"
+	}
+
+##11. マイリスの動画情報編集
+
+登録時に添えるコメントを編集できる
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylist/update
+
+###Method
+
+**POST**  
+	POSTするパラメータ   
+	item_id={1}  description={2}  token={3}  item_type={10}  group_id={12}   
+	{1} : 対象動画のスレッドＩＤ   
+	{2} : マイリストでの説明・コメント（空文字可能、パラメータ自体は省略不可）  
+	{3} : NicoAPI.token   
+	{10} : コンテンツ種類(int) 動画:0  
+	{12} : 対象マイリスID
+
+###Reponse
+
+成功すると``{"status":"ok"}``
+
+##12. マイリスからの動画削除
+
+とりあえずマイリスと同じ要領で複数指定可能
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylist/move
+
+###Method
+
+**POST**  
+	POSTするパラメータ   
+	token={3}  group_id={12}  id_list[{10}][0]={1}  id_list[{10}][1]={1}......  
+	{1} : 対象動画のスレッドＩＤ  
+	{3} : NicoAPI.token  
+	{10} : コンテンツ種類(int) 動画:0  
+	{12} : 対象マイリスＩＤ
+
+###Reponse
+
+``{"delete_count":{11},"status":"ok"}``
+
+{11} : 削除した動画数？  
+指定した動画すべての削除に成功していないものの、  
+一つでも動画の削除に成功すると渡したスレッドＩＤの数がそのまま返るのを確認。  
+これは一つずつ削除するのが無難（一方とりあえずマイリスでは大丈夫そう）  
+
+##13. マイリスから別マイリスへの動画移動
+
+とりあえずマイリスと同じ要領
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylist/delete
+
+###Method
+
+**POST**  
+	POSTするパラメータ  
+	token={3}  group_id={12}  target_group_id={13}  id_list[{10}][0]={1}  id_list[{10}][1]={1}......  
+	{1} : 対象動画のスレッドＩＤ  
+	{3} : NicoAPI.token  
+	{10} : コンテンツ種類(int) 動画:0  
+	{12} : 移動元マイリスＩＤ  
+	{13] : 移動先マイリスＩＤ  
+
+###Reponse
+
+とりあえずマイリスからの移動と全く同じ。  
+やはり、移動に失敗していてもステータスが"ok"になるから注意  
+
+##14. マイリスから別マイリスへの動画複製
+
+移動と全く同じ作業、唯一の違いはPOST先のみ
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylist/copy
+
+
+***
+
+ここまで多数の編集手段が用意されているが、マイリスからとりあえずマイリスへの
+動画移動・複製の手段は存在しないようである。
+とりあえずマイリスはマイリスにお気に入りコンテンツを登録する前段階の保留段階のものを保存する場所なので
+確かにこの操作は需要ないとも考えられる。
+
+***
+
+参考；  
+[ニコニコ解析メモ](https://ja.osdn.net/projects/nicolib/wiki/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E8%A7%A3%E6%9E%90%E3%83%A1%E3%83%A2)  
+[ニコニコ動画のAPIまとめ](http://efcl.info/niconicoapi/)  
+[あたご型護衛艦日記](http://d.hatena.ne.jp/aTaGo/20100811/1281552243)  
+確認　on 2017.02.26-27
