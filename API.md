@@ -546,7 +546,7 @@ http://www.nicovideo.jp/api/mylistgroup/get
 
 ###Method
 
-**POST**
+**POST**  
 postするパラメータは　group_id={マイリスＩＤ}   だけ
 
 ###Response
@@ -686,4 +686,70 @@ postするパラメータは　group_id={マイリスＩＤ}
 
 参考：  
 [ニコニコ解析メモ](https://ja.osdn.net/projects/nicolib/wiki/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E8%A7%A3%E6%9E%90%E3%83%A1%E3%83%A2)  
+確認　on 2017.02.26
+
+#とりあえずマイリスの取得
+
+ログイン状態で以下にアクセス
+
+###RequestURL
+
+http://www.nicovideo.jp/api/deflist/list
+
+###Method
+
+**GET**
+
+###Response
+
+	{
+	"mylistitem":[
+		{
+		"item_type":"{コンテンツの種類 0:動画 5:静画 etc?}",
+		"item_id":"{動画のスレッドＩＤ}",
+		"description":"{登録時に添えたコメント}",
+		"item_data":{
+			"video_id":"{動画ＩＤ}",
+			"title":"{動画タイトル}",
+			"thumbnail_url":"{動画サムネイル画像URL}",
+			"first_retrieve":{動画投稿日時},
+			"update_time":{何か日時},
+			"view_counter":"{再生数}",
+			"mylist_counter":"{マイリス数}",
+			"num_res":"{コメント数}",
+			"group_type":"default",
+			"length_seconds":"{動画長さ}",
+			"deleted":"{削除されたか否か 1;true 0:false}",
+			"last_res_body":"{最新？コメント}",
+			"watch_id":"{動画ＩＤ}"
+			},
+		"watch":{0しか確認できない},
+		"create_time":{とりあえずマイリス登録日時},
+		"update_time":{とりあえずマイリスのコメントを最後に編集した日時}
+		},
+		......
+		],
+	"status":"ok"
+	}
+
+* JSON形式だが2byte文字はUTF-16にエンコードされているので適宜デコードする
+
+* 日時の表現形式はUNIX時間(long)
+
+* "update_time"は動画を追加しても変わらない
+
+ログインしていない状態でアクセスして失敗すると以下のようなレスポンスを取得する
+
+	{
+	"error":
+		{
+		"code":"NOAUTH",
+		"description":"認証できませんでした"
+		},
+	"status":"fail"
+	}
+
+参考；  
+[ニコニコ解析メモ](https://ja.osdn.net/projects/nicolib/wiki/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E8%A7%A3%E6%9E%90%E3%83%A1%E3%83%A2)  
+[あたご型護衛艦日記](http://d.hatena.ne.jp/aTaGo/20100811/1281552243)  
 確認　on 2017.02.26
