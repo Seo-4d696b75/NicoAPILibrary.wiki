@@ -1280,3 +1280,390 @@ commentCounter,startTime,lastCommentTime,lengthSenconds
 
 ＊日時の表示形式はISO 8601の拡張形"yyyy-MM-dd'T'HH:mm:ss'+90:00'"  
 　タイムゾーンは固定の模様？
+
+#getFlv API
+
+スレッドＩＤやコメント取得に必要なメッセージサーバーURLなどを取得する  
+ログインが必要
+
+###RequestURL
+
+http://flapi.nicovideo.jp/api/getflv/{動画ＩＤ}
+
+###Method
+
+**GET**
+
+###Response
+
+	thread_id={動画スレッドＩＤ}
+	&l={動画長さ秒}
+	&url={動画の在処}
+	&link={??}
+	&ms=メッセージサーバURL}
+	&user_id={ユーザID}
+	&is_premium={プレミアム会員か否か 0:false 1:true}
+	&nickname={ユーザ名}
+	&time={動画投稿日時}
+	&done={true/false??}
+	&feedrev={??}
+	&ng_up={??}
+	&hms={??}
+	&hmsp={???}
+	&hmst={????}
+	&hmstk={?????}
+	&rpu={
+		"count":{???},
+	　　"users":[
+	　　	"{ユーザ名}",
+	　　	........
+	　　　　],
+		"extra":{?}
+	}
+
+＊値はそれぞれURLエンコードされているので、適宜デコードする
+
+失敗した場合のレスポンス
+
+####(1)不正なクエリ；
+
+``error=invalid_thread&done=true``
+
+####(2)ログインしていない；
+
+``closed=1&done=true``
+
+参考；    
+[[MineAPの（開発）日記]getflvの戻り値についてまとめ](http://d.hatena.ne.jp/MineAP/20100819/1282201560)  
+確認　on 2017.02.27
+
+#コメントの取得
+
+メッセージサーバと通信するのでそのURLをgetFlvAPIで取得すること  
+このメッセージサーバURL取得にはログイン必須だが、  
+サーバとの通信にログインは要らない。  
+
+##1. GETで直近をXMLで取得する
+
+###RequestURL
+
+{0}/thread?version=20090904&thread={1}&res_from=-{2}  
+		{0} : メッセージサーバURL  
+		{1} : 対象の動画スレッドＩＤ   
+		{2} : 最大レスポンス数（最大直近1000コメ）   
+		こんな感じになる；http://msg.nicovideo.jp/10/api/thread?version=20090904&thread=1173108780&res_from=-100
+
+###Method
+
+**GET**
+
+###Response
+
+直近のコメントを以下のフォーマットで取得できる
+
+	<?xml version="1.0" encoding="UTF-8"?>
+	<packet>
+		<thread 
+			resultcode="0" 
+			thread="{動画スレッドＩＤ}" 
+			server_time="{メッセージサーバとの通信日時}" 
+			last_res="{最新コメント数}" 
+			ticket="{コメント投稿に必要な値}" 
+			revision="{?}" 
+			click_revision="{??}"/>
+		<leaf ......../>
+		....
+		<chat 
+			thread="{動画スレッドＩＤ}" 
+			no="{コメントＩＤ(int)}" 
+			vpos="{投稿タイミング 1/100秒単位}" 
+			leaf="{??}" 
+			date="{コメント投稿日時}" 
+			premium="{プレミアム会員か否か 0:false 1:true}" 
+			anonymity="{匿名コメントか 1:true 0:false}" 
+			user_id="{投稿者のユーザＩＤ}" 
+			mail="{コマンド}">
+				{コメント内容}
+		</chat>
+		......
+	</packet>
+	
+* 匿名性は投稿デフォルト値がtrueなので基本trueでユーザ名は暗号化されている  
+* 日時の表現形式はUNIX時間(long)  
+* コマンドに関して
+	以下のコマンド値が半角スペース区切りで得られる
+
+	(1)コメントの匿名化  
+		値；184  
+		このコマンドによってanonymity="1"となりユーザ名が暗号化される
+
+	(2)コマンドの色
+
+	|値|色コード（１６進法αRGB）|
+	|:--|:--|
+	|white|0xffffffff|
+	|red|0xffff0000|
+	|pink|0xffff8080|
+	|orange|0xffffcc00|
+	|yellow|0xffffff00|
+	|green|0xff00ff00|
+	|cyan|0xff00ffff|
+	|blue|0xff0000ff|
+	|purple|0xffc000ff|
+	|black|0xff000000|
+	＊省略時はwhite
+
+	(3)コメントの位置
+
+	|値|位置|
+	|:--|:--|
+	|naka|通常通り右から左へ流れる|
+	|ue|画面上部に一定時間固定|
+	|shita|画面下部に一定時間固定|
+	＊省略時はnaka
+
+	(4)コメントサイズ
+
+	|値|大きさ|
+	|:--|:--|
+	|medium|通常の大きさ|
+	|small|小さくなる|
+	|big|大きくなる|
+	＊省略時はmedium扱い
+
+	以上が全会員に開かれた基本コマンド  
+	他にもプレミアム会員限定のコマンドが存在するが割愛
+	
+削除されたコメントも残っているから注意
+
+	<chat 
+		thread="..."
+		no="..."
+		vpos="....."
+		leaf="..."
+		date="..........."
+		date_usec="..........."
+		anonymity="1"
+		deleted="2"
+	/>
+
+失敗時には以下のXMLが返る
+
+	<?xml version="1.0" encoding="UTF-8"?>
+	<packet>
+		<thread resultcode="{5}" thread="{動画スレッドＩＤ}" server_time="{メッセージサーバとの通信日時}"/>
+	</packet>
+
+{5} : ステータスコード
+
+0 : 成功  
+1 : 動画スレッドＩＤが不正値、または欠損している  
+3 : version値が不正、または欠損している
+
+##2. GETで直近をJSONで取得する
+
+JSONフォーマットでもGETできる
+
+###RequestURL
+
+{0}/api.json/thread?version=20090904&thread={1}&res_from=-{2}  
+		{0} : メッセージサーバURL  
+		{1} : 対象の動画スレッドＩＤ  
+		{2} : 最大レスポンス数（最大直近1000コメ、不正な数値だと1000?）  
+
+###Method
+
+**GET**
+
+###Response
+
+	[
+		{
+		"thread": {
+			"resultcode": 0, 
+			"thread": "{動画スレッドＩＤ}", 
+			"server_time": {メッセージサーバとの通信日時}, 
+			"last_res": {最新コメント数}, 
+			"ticket": "{コメント投稿に必要な値}", 
+			"revision": {?}, 
+			"click_revision": {??}
+			}
+		}, 
+		{
+			"leaf": {..........},
+			.........
+		},
+		{
+			"chat": {
+				"thread": "{動画スレッドＩＤ}", 
+				"no": {コメントＩＤ}, 
+				"vpos": {投稿タイミング 1/100秒単位}, 
+				"leaf": {?}, 
+				"date": {コメント投稿日時}, 
+				"date_usec": {??}, 
+				"anonymity": {匿名コメントか 1:true 0:false}, 
+				"user_id": "{投稿者のユーザＩＤ}", 
+				"mail": "{コマンド}", 
+				"content": "{コメント内容}"
+			}
+		},
+		......
+	]
+	
+各種要素の詳細は1. 参照
+
+##3. POSTで直近コメを取得
+
+###RequestURL
+
+{0}
+
+###Method
+
+**POST**  
+Post対象；  
+
+		<thread res_from="-{2}" version="20061206" scores="{3}" thread="{1}" />
+		
+{0} : メッセージサーバURL  
+{1} : 対象の動画スレッドＩＤ  
+{2} : 最大レスポンス数（最大直近1000コメ）  
+{3} : ＮＧスコアを表示するか 1:true（2以上の値も1で解釈されている模様）  
+{4} : 動画長さ（分単位で分未満切り上げ）
+		
+###Response
+
+基本的に①と同様のフォーマット  
+ただし、{3}でＮＧスコア取得を設定すると
+
+``score="{NGスコア}" ``
+
+の属性が各コメントの<chat>タグに加わる。
+
+* ＮＧスコアに関して  
+	値0が最も健全で他ユーザからNGされると値が減少する  
+	この値が大きいほどＮＧされていないコメントであることを意味する  
+	ただし、投稿時に投稿者のＮＧスコアで始まるらしい。  
+	値とＮＧ共有レベルの関係はおおよそ、  
+	
+	|レベル||無|弱|中|強|
+	|:--|:--|:--|:--|:--|:--|
+	|微NG～NG無し|-1000<score<=0|〇|〇|〇|〇|
+	|少NG|-4800<score<=-1000|〇|〇|〇|×|
+	|中NG|-10000<scoee<=-4800|〇|〇|×|×|
+	|多NG|score<=-10000|〇|×|×|×|
+
+##4. POSTでコメント取得
+
+以前は直近コメントを順に取得表示する形式が公式でしたが、  
+単位長さ当たり一定数のコメント数を保ちつつ取得する新方式が導入されて  
+現在はこれら混合形式の模様
+
+おそらくこの方法がムラなく全体的にコメントを取得出来て便利
+
+###RequestURL
+
+{0}
+
+###Method
+
+**POST**  
+Post対象；
+
+		<packet>
+			<thread thread="{1}" version="20090904"  />
+			<thread_leaves scores="{3}" thread="{1}">0-{4}:100,1000</thread_leaves>
+		</packet>
+		
+{0} : メッセージサーバURL  
+{1} : 対象の動画スレッドＩＤ  
+{3} : ＮＧスコアを表示するか 1:true  
+{4} : 動画長さ（分単位で分未満切り上げ）
+		
+###Response
+
+3. と同じ
+
+versionの値に関しては詳細は不明だがコメント取得の確認が取れたのは  
+20090904、20061206
+
+参考；    
+[[まぢぽん製作所]ニコニコ動画・ニコニコ生放送のコメント取得　備忘録](http://blog.livedoor.jp/mgpn/archives/51886270.html)  
+[[ニコニコ大百科]NG共有機能](http://dic.nicovideo.jp/a/ng%E5%85%B1%E6%9C%89%E6%A9%9F%E8%83%BD)  
+[[ニコニコ大百科]コメント](http://dic.nicovideo.jp/a/%E3%82%B3%E3%83%A1%E3%83%B3%E3%83%88)  
+確認　on 2017.02.27
+
+#コメントの投稿
+
+まずは投稿に必要なPostKeyをログイン状態で以下から取得する
+
+###RequestURL
+
+http://flapi.nicovideo.jp/api/getpostkey/?version=1&yugi=&device=1&block_no={0}&thread={1}&version_sub=2  
+	{0} : 最新のコメント数/100　（取得時のメタ内のlast_res）  
+	{1} : 対象動画ＩＤ
+
+###Method
+
+**GET**
+
+###Response
+
+``postkey={6} `` の文字列だけ
+
+成功すればkey値が入っているが、ログインしていないスレッドＩＤが不正などの理由で取得失敗すると空文字が返る  
+＊コメント総数は刻々と変化するため、最新のコメント数を取得推奨
+
+keyを取得したらＸＭＬをメッセージサーバーにPostする
+
+###RequestURL
+
+{メッセージサーバURL}
+
+###Method
+
+**POST**  
+post対象
+
+	<chat 
+		thread="{1}" 
+	      	ticket="{2}" 
+	      	user_id="{3}" 
+	      	vpos="{4}" 
+	      	mail="{5}" 
+	      	postkey="{6}" 
+	      	premium="{7}">
+	     	{8}
+	</chat>
+	
+{2} : ticket値　取得時のメタ内に存在  
+{3} : ユーザＩＤ  
+{4} : 投稿タイミング　1/100秒単位  
+{5} : コマンド  
+{7} : プレミアム会員か否か 0;false 1;true  
+{8} : コメント内容  
+＊PostKeyは最新のものを使うこと
+	
+###Response
+
+	<?xml version="1.0" encoding="UTF-8"?>
+	<packet>
+	    <chat_result thread="...." status="{ステータスコード}" no="{投稿したコメントのＩＤ}" leaf="{?}"/>
+	</packet>
+
+status(int): 投稿ステータス
+
+|status(int)|code|description|
+|:--|:--|:--|
+|0|SUCCESS|投稿完了|
+|1|FAILURE|投稿拒否|
+|2|INVALID_THREAD|スレッドIDがおかしい|
+|3|INVALID_TICKET|投稿チケットが違う|
+|4|INVALID_POSTKEY|ポストキーがおかしい or ユーザーIDがおかしい|
+|5|LOCKED|コメントはブロックされている|
+|6|READONLY|コメントは書き込めない|
+|8|TOO_LONG|コメント内容が長すぎる|
+
+参考;   
+[[Quiita]ニコニコ動画の動画にコメントを投稿する](http://qiita.com/tor4kichi/items/be55e177f0e4a0753f5d)  
+[[まぢぽん製作所]ニコニコAPI　コメント関連備忘録　ファイナル](http://blog.livedoor.jp/mgpn/archives/51968685.html)
