@@ -107,7 +107,7 @@ http://www.nicovideo.jp/my
 後述のアイコンＵＲＬなども含めてまとめて取得するには、  
 このようにマイページのHTMLを解析するのが手っ取り早い。
 
-##3. UsrIDが既知からUserNameを取得する
+##3. UserID既知からUserNameを取得する
 
 ###(1)静画APIを叩く
 
@@ -189,5 +189,276 @@ http://ext.nicovideo.jp/thumb_user/{5}
 [[Hatena Blog]ニコニコ動画で、ユーザーIDからニックネーム（ユーザーネーム）を取得する](http://7cc.hatenadiary.jp/entry/nico-user-id-to-name)  
 確認　on 2017.02.25
 
+#ユーザアイコン画像
+
+マイページのHTMLから探すと
+
+    <img src="{userIconURL}" alt="{userName}" />
+
+と見つかる。
+
+また、以下のようにも取得できる
+
+###RequestURL
+
+ http://usericon.nimg.jp/usericon/{0}/{1}.jpg
+
+{0} : {userID}/10000 (小数点以下切り捨て、整数値)  
+{1} : {userID}
+
+###Method
+
+**GET**
+
+ただし、このフォーマットに従わないURLも多数確認できるから参考程度に
+
+いずれにせよ、ユーザが独自に画像を設定していな場合は  
+'............../usericon/defaults/blank.jpg'   となっている
+
+ユーザの情報をまとめて簡易に取得するＡＰＩは結局見つからなかったので、  
+面倒ではあるが、マイページのHTMLを解析するのが一番確実で安定だと思われる。
+
+確認 on 2017.02.25
+
+#getThumbInfo API
+
+ログイン不要で動画の基本的な情報をまとめて取得できる。
+
+###RequestURL
+
+http://ext.nicovideo.jp/api/getthumbinfo/{0}
+
+{0} : 動画ID
+
+###Method
+
+**GET**
+
+###Response
 
 
+	<?xml version="1.0" encoding="UTF-8"?>
+	<nicovideo_thumb_response status="ok">
+		<thumb>
+			<video_id>{動画ID}</video_id>
+	    	<title>{動画タイトル}</title>
+		    <description>{動画の説明}</description>
+			<thumbnail_url>{サムネイル画像のURL}</thumbnail_url>
+			<first_retrieve>{動画投稿日時}</first_retrieve>
+			<length>{動画長さ}</length>
+			<movie_type>flv</movie_type>
+			<size_high>{動画サイズ(byte)}</size_high>
+			<size_low>{低画質時の動画サイズ}</size_low>
+	  	 	<view_counter>{再生数(int)}</view_counter>
+			<comment_num>{コメント数(int)}</comment_num>
+	   		<mylist_counter>{マイリス数(int)}</mylist_counter>
+	   		<last_res_body>{最新のコメント内容}</last_res_body>
+	   		<watch_url>http://www.nicovideo.jp/watch/{動画ID}</watch_url>
+	   		<thumb_type>{video または mymemory}</thumb_type>
+	   		<embeddable>{外部プレイヤーで再生可能か 0:false 1:true}</embeddable>
+	    	<no_live_play>{生放送プレイヤーで再生禁止か 0:false 1:true}</no_live_play>
+	    	<tags domain="jp">
+	    		<tag>{タグ}</tag>
+	      		......
+	      		<tag>{タグ}</tag>
+	    	</tags>
+	    	<user_id>{投稿ユーザID}</user_id>
+	   	 	<user_nickname>{投稿ユーザ名}</user_nickname>
+	    	<user_icon_url>{投稿ユーザのアイコン画像URL}</user_icon_url>
+	  	</thumb>
+	</nicovideo_thumb_response>
+
+* 日時の表示形式はISO 8601の拡張形"yyyy-MM-dd'T'HH:mm:ss'+90:00'"  
+　タイムゾーンは固定の模様？　
+* 動画の長さは次のフォーマット"mm:ss"   
+  秒は0埋めで二桁、一時間超えも分で表現される
+* 動画タグ要素のXMLタグ<tag>...</tag>に関して以下の属性を含む場合がある  
+	**category="{0/1}"**	: タグがカテゴリタグ(ジャンル)であるか否か  
+	**lock="{0/1}"**		: タグが固定タグであるか否か  
+	いずれも　0:false 1:true　でfalaeの場合は省略される
+* ユーザ投稿動画でないチャンネル動画の場合以下のような違いがある  
+	投稿ユーザID→チャンネルID  
+	投稿ユーザ名→チャンネル名  
+	投稿ユーザのアイコン画像URL→チャンネルアイコンのURL
+
+			.....
+			</tags>
+			<ch_id>{チャンネルID}</ch_id>
+			<ch_name>{チャンネル名}</ch_name>
+			<ch_icon_url>{チャンネルアイコンのURL}</ch_icon_url>
+		</thumb>
+	</nicovideo_thumb_response>
+
+###取得に失敗した場合
+
+	<?xml version="1.0" encoding="UTF-8" ?>
+	<nicovideo_thumb_response status="fail">
+		<error>
+			<code>{errorCode(String)}</code>
+			<description>{エラーの内容}</description>
+		</error>
+	</nicovideo_thumb_response>
+
+|理由|code|description|
+|:--|:--|:--|
+|存在しない動画|NOT_FOUND|not found or invalid|
+|削除された動画|DELETED|deleted|
+|コミュニティ動画|COMMUNITY|community|
+
+参考：  
+[[HatenaBlog]getthumbinfo のポイント](http://mntone.hateblo.jp/entry/2014/02/04/144711)  
+[[ニコニコ大百科]ニコニコ動画API](http://dic.nicovideo.jp/a/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E5%8B%95%E7%94%BBapi)  
+確認　on 2017.02.26
+
+
+#ランキング取得
+
+
+ログイン不要で以下のようなRSS(実態はXML)で取得できる
+
+###RequestURL
+
+http://www.nicovideo.jp/ranking/{0}/{1}/{2}?rss=2.0
+
+{0} : ランキング種類パラメータ、どの値で動画をソートしてランキングを生成するか(省略不可)    
+{1} : 対象期間パラメータ（省略可）  
+{2} : 対象カテゴリパラメータ・またの名をジャンル（省略可）
+
+有効なランキング種類パラメータ
+
+|値|名称|効果|
+|:--|:--|:--|
+|view|再生|動画再生数で降順にソート|
+|mylist|マイリスト|マイリス数で降順にソート|
+|fav|総合|不明|
+|res|コメント|コメント数で降順にソート|
+
+有効なランキング期間パラメータ
+
+|値|名称|更新タイミング|
+|:--|:--|:--|
+|total|合計|全期間|
+|monthly|月間|毎月1日午前6時|
+|weekly|週間|毎週月曜日午前6時|
+|daily|24時間|毎時|
+|hourly|毎時|毎時|
+
+有効なカテゴリパラメータ
+
+|値|名称|
+|:--|:--|
+|all|カテゴリ合算|
+|vocaloid|VOCALOID|
+|music|音楽|
+|anime|アニメ|
+|game|ゲーム|
+|dance|踊ってみた|
+|sing|歌ってみた|
+|play|演奏してみた|
+|toho|東方|
+|imas|アイドルマスター|
+|ent|エンターテイメント|
+|animal|動物|
+|radio|ラジオ|
+|sport|スポーツ|
+|politics|政治|
+|science|科学|
+|history|歴史|
+|cooking|料理|
+|nature|自然|
+|diary|日記|
+|lecture|ニコニコ動画講座|
+|nicoindies|ニコニコインディーズ|
+|drive|車載動画|
+|tech|ニコニコ技術部|
+|handcraft|ニコニコ手芸部|
+|make|作ってみた|
+|draw|描いてみた|
+|travel|旅行|
+|are|例のアレ|
+|other|その他|
+|r18|R-18|
+
+* レスポンスの``<p class="nico-info">``統計情報タグ内でのみ名称表記が"日間"
+
+* {1}を省略した場合、{2}の値にかかわらずdaily(24時間)、all(カテゴリ合算)として解釈される
+
+* {1}に空文字でない不正な値を渡した場合、daily(24時間)として解釈される
+
+* {2}に空文字も含む不正値を渡すとall(カテゴリ合算)として解釈される
+
+* {0}を省略する、または不正な値を渡すとRSSではなくランキングページのHTMLが返ってくる
+
+
+###Method
+
+ **GET**
+
+###Response
+
+	<?xml version="1.0" encoding="utf-8"?>
+	<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+		<channel>
+			<title>{指定したカテゴリ名}の{指定したランキング種類名}ランキング({指定した期間名})‐ニコニコ動画</title>
+			<link>http://www.nicovideo.jp/ranking/{0}/{期間パラメータ}/{カテゴリパラメータ}</link>
+			<description>{ランキングの更新時刻に関する説明}</description>
+			<pubDate>{ランキング発行日時＊}</pubDate>
+			<lastBuildDate>{？<pubDate>要素と同じ場合しか確認できなかった}</lastBuildDate>
+			<generator>ニコニコ動画</generator>
+			<language>ja-jp</language>
+			<copyright>(c) DWANGO Co., Ltd.</copyright>
+			<docs>http://blogs.law.harvard.edu/tech/rss</docs>
+			<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/ranking/{0}/{1}/{2}?rss=2.0"/>
+			<item>
+        		<title>第{順位1~100}位：{動画タイトル}</title>
+        		<link>http://www.nicovideo.jp/watch/{動画ＩＤ}</link>
+        		<guid isPermaLink="false">.....</guid>
+        		<pubDate>{ランキング発行日時＊}</pubDate>
+        		<description>
+        			<![CDATA[
+            		<p class="nico-thumbnail">
+                		<img
+                			alt="{動画タイトル}" 
+                      		src="{動画サムネイル画像URL}" 
+                      		width="{サムネイル横幅}" 
+                      		height="{サムネイル縦幅}" 
+                      		border="{0/1}"/>
+                	</p>
+                	<p class="nico-description">{動画説明}</p>
+               		<p class="nico-info">
+                		<small>
+                			<strong class="nico-info-number">{ランキングソートに用いた値}</strong>pts.｜
+                			<strong class="nico-info-length">{動画長さ}</strong>｜
+                			<strong class="nico-info-date">{投稿日時}</strong> 投稿<br/>
+                			<strong>合計</strong>&nbsp;&#x20;再生：
+                			<strong class="nico-info-total-view">{合計再生数}</strong>&nbsp;&#x20;コメント：
+                			<strong class="nico-info-total-res">{合計コメント数}</strong>&nbsp;&#x20;マイリスト：
+                			<strong class="nico-info-total-mylist">{合計マイリス数}</strong><br/>
+                			<strong>{指定した期間名}</strong>&nbsp;&#x20;再生：
+                			<strong class="nico-info-{1}-view">{指定した期間での再生数}</strong>&nbsp;&#x20;コメント：
+                			<strong class="nico-info-{1}-res">{指定した期間でのコメント数}</strong>&nbsp;&#x20;マイリスト：
+                			<strong class="nico-info-{1}-mylist">{指定した期間でのマイリス数}</strong><br/>
+                		</small>
+                	</p>
+                	]]>
+            	    </description>
+    		</item>
+	    </channel>
+	</rss>
+
+* ランキング発行日時の表示形式は"EEE, dd MMM yyyy HH:mm:ss Z"、曜日と月は英語略表記　  
+		（例）"Thu, 02 Feb 2017 20:00:00 +0900"
+* 動画投稿日時の表示形式は　"yyyy'年'MM'月'dd'日' HH：mm：ss"
+* 再生数、コメント数、マイリス数は半角かつコンマ三桁区切り
+* `<p class="nico-info">`統計情報タグの要素に関して  
+ランキング対象期間パラメータが合計"total"以外は上記の通りだが、合計"total"の場合、  
+上記と同じフォーマットで合計、毎時、日間、週間、月間の順に各情報が加わる。  
+* ``<strong class="nico-info-number">``の要素について  
+この値に関して降順にランキングがソートされている。  
+指定した期間{1}における指定した種類{0}の値になっているのが確認される。  
+ただし、ランキング種類が総合の場合何の値を表すかは不明。
+
+参考；   
+[ニコニコ大百科](http://dic.nicovideo.jp/a/%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E3%82%BF%E3%82%B0)  
+[[ニコ★リブ]ニコニコ解析メモ](https://ja.osdn.net/projects/nicolib/wiki/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E8%A7%A3%E6%9E%90%E3%83%A1%E3%83%A2)   
+確認　on 2017.02.26
