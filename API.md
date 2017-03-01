@@ -570,3 +570,120 @@ postするパラメータは　group_id={マイリスＩＤ}   だけ
 	} 
 
 確認　on 2017.02.26
+
+#マイリストの取得
+
+##1. RSSで取得
+
+ログインした状態で以下のようなRSSを取得する  
+ただし、公開マイリスはログインしていなくても他ユーザでログインしていても自由に参照できる
+
+###RequestURL
+
+http://www.nicovideo.jp/mylist/{マイリスＩＤ}?rss=2.0
+
+###Method	
+
+**GET**
+
+###Response
+
+基本的にはランキングのRSSと同様の形式
+
+
+	<?xml version="1.0" encoding="utf-8"?>
+	<rss version="2.0"
+	     xmlns:dc="http://purl.org/dc/elements/1.1/"
+	     xmlns:atom="http://www.w3.org/2005/Atom">
+		<channel>
+	    	<title>マイリスト {マイリス名}‐ニコニコ動画</title>
+	    	<link>http://www.nicovideo.jp/mylist/{マイリスＩＤ}</link>
+	    	<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/mylist/{マイリスＩＤ}?rss=2.0"/>
+	    	<description>{マイリス説明}</description>
+	    	<pubDate>{マイリス生成日時}</pubDate>
+	    	<lastBuildDate>{何かの日時}</lastBuildDate>
+	    	<generator>ニコニコ動画</generator>
+	    	<dc:creator>{ユーザ名}</dc:creator>
+	    	<language>ja-jp</language>
+	    	<copyright>(c) DWANGO Co., Ltd.</copyright>
+	    	<docs>http://blogs.law.harvard.edu/tech/rss</docs>
+	    	<item>
+	      		<title>{動画タイトル}</title>
+	      		<link>http://www.nicovideo.jp/watch/{動画ＩＤ}</link>
+	      		<guid isPermaLink="false">......</guid>
+	      		<pubDate>{マイリスへの登録日時}</pubDate>
+	      		<description>
+	      			<![CDATA[
+	      				<p class="nico-thumbnail">
+	      					<img 
+	      						alt="{動画タイトル}" 
+	                      		src="{動画サムネイル画像URL}" 
+	                      		width="{サムネイル横幅}" 
+	                      		height="{サムネイル縦幅}" 
+	                      		border="{0/1}"/>
+	      				</p>
+	      				<p class="nico-description"></p>
+	      				<p class="nico-info">
+	      					<small>
+	      						<strong class="nico-info-length">{動画長さ}</strong>｜
+	      						<strong class="nico-info-date">{動画投稿日時}</strong> 投稿
+	      					</small>
+	      				</p>
+	      			]]>
+	      		</description>
+	    	</item>
+	    	..............
+		</channel>
+	</rss>
+
+* マイリス生成・登録日時の表示形式は"EEE, dd MMM yyyy HH:mm:ss Z"、曜日と月は英語略表記　
+* 動画投稿日時の表示形式は　"yyyy'年'MM'月'dd'日' HH：mm：ss"
+
+###取得に失敗した場合
+
+####(1)ログインしていない、または他ユーザの非公開マイリスを取得しようとした場合
+
+	<?xml version="1.0" encoding="utf-8"?>
+	<rss version="2.0"
+	     xmlns:dc="http://purl.org/dc/elements/1.1/"
+	     xmlns:atom="http://www.w3.org/2005/Atom">
+		<channel>
+			<title>マイリスト‐ニコニコ動画</title>
+	    	<link>http://www.nicovideo.jp/</link>
+	    	<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/mylist/{渡したＩＤ}?rss=2.0"/>
+	    	<description>このマイリストは非公開に設定されています。</description>
+	    	<generator>ニコニコ動画</generator>
+	    	<language>ja-jp</language>
+	    	<copyright>(c) DWANGO Co., Ltd.</copyright>
+	    	<docs>http://blogs.law.harvard.edu/tech/rss</docs>
+		</channel>
+	</rss>
+
+####(2)存在しない不正なマイリスＩＤをクエリに渡した
+
+"ページが見つかりません"ページのHTMLが返る
+
+##2. JSONで取得する
+
+各動画の統計情報やスレッドＩＤ，登録時のコメントなど取得できるフィールドが多い
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylist/list
+
+###Method
+ 
+**POST**  
+postするパラメータは　group_id={マイリスＩＤ}
+
+###Response
+
+後述の＜とりあえずマイリスの取得＞と同じ形式  
+また、失敗時のレスポンスは後述の＜マイリスト・とりあえずマイリストの編集＞参照  
+
+ただし必ずログインが必要で、ログインしていても他人の公開マイリスは参照できず、  
+``{"mylistitem":[],"status":"ok"}``が返る
+
+参考：  
+[ニコニコ解析メモ](https://ja.osdn.net/projects/nicolib/wiki/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E8%A7%A3%E6%9E%90%E3%83%A1%E3%83%A2)  
+確認　on 2017.02.26
