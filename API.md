@@ -462,3 +462,111 @@ http://www.nicovideo.jp/ranking/{0}/{1}/{2}?rss=2.0
 [ニコニコ大百科](http://dic.nicovideo.jp/a/%E3%82%AB%E3%83%86%E3%82%B4%E3%83%AA%E3%82%BF%E3%82%B0)  
 [[ニコ★リブ]ニコニコ解析メモ](https://ja.osdn.net/projects/nicolib/wiki/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E8%A7%A3%E6%9E%90%E3%83%A1%E3%83%A2)   
 確認　on 2017.02.26
+
+#マイリストグループの取得
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylistgroup/list
+
+###Method
+
+**GET**
+
+###Response
+
+	{
+	"mylistgroup":
+		[
+			{
+			"id":"{(int)マイリストＩＤ}",
+			"user_id":"{(int)ユーザＩＤ}",
+			"name":"{マイリストの名前}",
+			"description":"{マイリスト説明}",
+			"public":"{公開設定 1:true 0:false}",
+			"default_sort":"{ソートの種類}",
+			"create_time":{マイリス生成日時},
+			"update_time":{マイリスの最終編集日時},
+			"sort_order":"{unknown}",
+			"icon_id":"{マイリスのアイコン種類}"
+			}
+			............
+		],
+	"status":"ok"
+	} 
+
+* JSON形式だが2byte文字はUTF-16にエンコードされているので適宜でコードする
+
+* 日時の表現形式はUNIX時間(long)
+
+* ``"update_time"``は動画を追加しても変わらない
+
+* アイコンについて、以下の画像のようなアイコンで左から0,1,2....と指定する  
+[アイコン](http://efcl.info/wp-content/uploads/2009/11/ss-2009-11-12-20-25-10.png)
+
+* ソートに関して
+
+|ソート方法|値|
+|:--|:--|
+|登録が古い順|0|
+|登録が新しい順|1|
+|メモ昇順|2|
+|メモ降順|3|
+|タイトルに関して昇順|4|
+|タイトルに関して降順|5|
+|投稿が新しい順|6|
+|投稿が古い順|7|
+|再生数降順|8|
+|再生数昇順|9|
+|コメントが新しい順|10|
+|コメントが古い順|11|
+|コメント数降順|12|
+|コメント数昇順|13|
+|マイリス数降順|14|
+|マイリス数昇順|15|
+|動画長さ降順|16|
+|動画長さ昇順|17
+
+ログインしていない状態でアクセスして失敗すると以下のようなレスポンスを取得する
+
+	{
+	"error":
+		{
+		"code":"NOAUTH",
+		"description":"認証できませんでした"
+		},
+	"status":"fail"
+	}
+
+逆にマイリスＩＤからこれらパラメータを詳細に取得もできる
+
+###RequestURL
+
+http://www.nicovideo.jp/api/mylistgroup/get
+
+###Method
+
+**POST**
+postするパラメータは　group_id={マイリスＩＤ}   だけ
+
+###Response
+
+マイリス要素の配列が目的のマイリス要素になっただけのJSON
+
+	{
+	"mylistgroup":{
+			"id":"{(int)マイリストＩＤ}",
+			"user_id":"{(int)ユーザＩＤ}",
+			"name":"{マイリストの名前}",
+			"description":"{マイリスト説明}",
+			"public":"{公開設定 1:true 0:false}",
+			"default_sort":"{ソートの種類}",
+			"create_time":{マイリス生成日時},
+			"update_time":{マイリスの最終編集日時},
+			"sort_order":"{unknown}",
+			"icon_id":"{マイリスのアイコン種類}"
+			}
+	"status":"ok"
+	} 
+
+確認　on 2017.02.26
