@@ -1,4 +1,4 @@
-#ニコニコ動画に関する主なＡＰＩの仕様まとめ
+# ニコニコ動画に関する主なＡＰＩの仕様まとめ
 
 このライブライ内で使用したＡＰＩ？の仕様や応答は、
 使用している各クラスのJavaDocにも簡単に説明があります。
@@ -15,7 +15,7 @@
 * レスポンスのXMLやJSONは可読性向上のため適宜スペースや改行を加えてあります
 
 * パラメータをPOSTする代わりにクエリに&で連結してGETしてもいいです。  
-ただ、そうすると.....?{name}={value}&....&{name}={value}と長くなり見た目が悪いだけの理由です。
+ただ、そうすると`.....?{name}={value}&....&{name}={value}`と長くなり見た目が悪いだけの理由です。
 
 * 各APIに関して以下の方法で挙動を確認しました。
 
@@ -27,31 +27,34 @@
 	accept-language: ja  
 ***
 
-#ログイン
+# ログイン
 
-###RequestURL  
+### RequestURL  
 
-https://account.nicovideo.jp/api/v1/login?show_button_twitter=1&site=niconico&show_button_facebook=1&next_url={0}    
+<https://account.nicovideo.jp/api/v1/login?show_button_twitter=1&site=niconico&show_button_facebook=1&next_url={0}>
 {0} : ログイン成功後にアクセスするURL、ただし空文字でもＯＫ
 
-###Method   
+### Method   
 
 **POST**  
 postするパラメータは以下の二つ  
-mail_tel={1}　password={2}  
+`mail_tel={1}　password={2}  `
+
 {1} : 登録してある有効なアカウントのメールアドレス  
 {2} : アカウントのパスワード 
  
-###Response
+### Response
 
 通信に成功すれば302 Foundが得られるはず   
 ログイン成功の可否によって応答ヘッダLocationとSet-Cookieの値が変わる
 
-ログインに成功すると以下のCookieが新たに取得できます。  
-user_session=user_session_{userID}_****************  
-user_session_secure=**********************          (*文字数は適当)  
+ログインに成功すると以下のCookieが新たに取得できます。  (*文字数は適当) 
+
+	user_session=user_session_{userID}_****************  
+	user_session_secure=**********************           
+
 Locationには{0}に渡したURLが入っている  
-{0}を省略した場合は <http://www.nicovideo.jp/>に誘導される  
+{0}を省略した場合は <http://www.nicovideo.jp/に誘導される  
 
 以降のログインセッションが必要なAPIにリクエストするときはこのCookieをセットすればよい
 
@@ -65,28 +68,29 @@ Locationには{0}に渡したURLが入っている
 [[夏研ブログ]HTTP POST/GET クッキー認証によるWebサイトへのログイン (Android, Java)](http://c-loft.com/blog/?p=1196)  
 確認 on 2017.02.25
 
-#ユーザ情報
+# ユーザ情報
 
 ユーザを一意に区別する基本的な値はUserIDでしょう。
 
-##1. UserIDの簡単な取得方法
+## 1. UserIDの簡単な取得方法
 
 ログイン状態でCookieの値を確認するだけで、  
-    user_session=user_session_{userID}_****************  
+    `user_session=user_session_{userID}_****************  `
+    
 から分かる。
 
-##2. マイページから取得する方法
+## 2. マイページから取得する方法
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/my
+<http://www.nicovideo.jp/my>
 
-###Method
+### Method
  
 **GET**
 ログイン状態のCookieをセットすること
 
-###Response
+### Response
 
 レスポンスのHTMLから以下のような部分を探せば、
 
@@ -107,20 +111,21 @@ http://www.nicovideo.jp/my
 後述のアイコンＵＲＬなども含めてまとめて取得するには、  
 このようにマイページのHTMLを解析するのが手っ取り早い。
 
-##3. UserID既知からUserNameを取得する
+## 3. UserID既知からUserNameを取得する
 
-###(1)静画APIを叩く
+### (1)静画APIを叩く
 
-###RequestURL
+### RequestURL
 
-http://seiga.nicovideo.jp/api/user/info?id={5}  
+<http://seiga.nicovideo.jp/api/user/info?id={5}>
+
 {5} : userID
 
-###Method 
+### Method 
 
 **GET**
 
-###Response
+### Response
 
 	<?xml version="1.0" encoding="UTF-8" ?>
 	<response>
@@ -132,17 +137,17 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 
 特別ログインなど必要ないが、条件不明で取得に失敗することもある
 
-###(2)投稿動画RSSから取得
+### (2)投稿動画RSSから取得
 
-###RequestURL
+### RequestURL
 
- http://www.nicovideo.jp/user/{5}/video?rss=2.0
+ <http://www.nicovideo.jp/user/{5}/video?rss=2.0>
 
-###Method
+### Method
 
 **GET**
 
-###Response
+### Response
 
 	<?xml version="1.0" encoding="utf-8" ?>
 	<rss version="2.0">
@@ -157,7 +162,7 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 			<dc:creator>{userName}</dc:creator>
 			<language>ja-jp</language>
 			<copyright>(c) DWANGO Co., Ltd.</copyright>
-			<docs>http://blogs.law.harvard.edu/tech/rss</docs>
+			<docs>http://blogs.law.harvard.edu/tech/rss</docs
 			<item>
 				......
 			</item>
@@ -165,17 +170,17 @@ http://seiga.nicovideo.jp/api/user/info?id={5}
 	</rss>
 ただし、投稿動画の公開設定によっては取得できない。
 
-###(3)プロフィールから取得
+### (3)プロフィールから取得
 
-###RequestURL
+### RequestURL
 
-http://ext.nicovideo.jp/thumb_user/{5}
+<http://ext.nicovideo.jp/thumb_user/{5}>
 
-###Method
+### Method
 
 **GET**
 
-###Response
+### Response
 
 プロフィールページのHTML
 
@@ -189,7 +194,7 @@ http://ext.nicovideo.jp/thumb_user/{5}
 [[Hatena Blog]ニコニコ動画で、ユーザーIDからニックネーム（ユーザーネーム）を取得する](http://7cc.hatenadiary.jp/entry/nico-user-id-to-name)  
 確認　on 2017.02.25
 
-#ユーザアイコン画像
+# ユーザアイコン画像
 
 マイページのHTMLから探すと
 
@@ -199,42 +204,42 @@ http://ext.nicovideo.jp/thumb_user/{5}
 
 また、以下のようにも取得できる
 
-###RequestURL
+### RequestURL
 
- http://usericon.nimg.jp/usericon/{0}/{1}.jpg
+ <http://usericon.nimg.jp/usericon/{0}/{1}.jpg>
 
 {0} : {userID}/10000 (小数点以下切り捨て、整数値)  
 {1} : {userID}
 
-###Method
+### Method
 
 **GET**
 
 ただし、このフォーマットに従わないURLも多数確認できるから参考程度に
 
 いずれにせよ、ユーザが独自に画像を設定していな場合は  
-'............../usericon/defaults/blank.jpg'   となっている
+`............../usericon/defaults/blank.jpg`  となっている
 
 ユーザの情報をまとめて簡易に取得するＡＰＩは結局見つからなかったので、  
 面倒ではあるが、マイページのHTMLを解析するのが一番確実で安定だと思われる。
 
 確認 on 2017.02.25
 
-#getThumbInfo API
+# getThumbInfo API
 
 ログイン不要で動画の基本的な情報をまとめて取得できる。
 
-###RequestURL
+### RequestURL
 
-http://ext.nicovideo.jp/api/getthumbinfo/{0}
+<http://ext.nicovideo.jp/api/getthumbinfo/{0}>
 
 {0} : 動画ID
 
-###Method
+### Method
 
 **GET**
 
-###Response
+### Response
 
 
 	<?xml version="1.0" encoding="UTF-8"?>
@@ -253,7 +258,7 @@ http://ext.nicovideo.jp/api/getthumbinfo/{0}
 			<comment_num>{コメント数(int)}</comment_num>
 	   		<mylist_counter>{マイリス数(int)}</mylist_counter>
 	   		<last_res_body>{最新のコメント内容}</last_res_body>
-	   		<watch_url>http://www.nicovideo.jp/watch/{動画ID}</watch_url>
+	   		<watch_url>http://www.nicovideo.jp/watch/{動画ID}</watch_url
 	   		<thumb_type>{video または mymemory}</thumb_type>
 	   		<embeddable>{外部プレイヤーで再生可能か 0:false 1:true}</embeddable>
 	    	<no_live_play>{生放送プレイヤーで再生禁止か 0:false 1:true}</no_live_play>
@@ -273,8 +278,8 @@ http://ext.nicovideo.jp/api/getthumbinfo/{0}
 * 動画の長さは次のフォーマット"mm:ss"   
   秒は0埋めで二桁、一時間超えも分で表現される
 * 動画タグ要素のXMLタグ<tag>...</tag>に関して以下の属性を含む場合がある  
-	**category="{0/1}"**	: タグがカテゴリタグ(ジャンル)であるか否か  
-	**lock="{0/1}"**		: タグが固定タグであるか否か  
+	`category="{0/1}"`	: タグがカテゴリタグ(ジャンル)であるか否か  
+	`lock="{0/1}"`		: タグが固定タグであるか否か  
 	いずれも　0:false 1:true　でfalaeの場合は省略される
 * ユーザ投稿動画でないチャンネル動画の場合以下のような違いがある  
 	投稿ユーザID→チャンネルID  
@@ -287,9 +292,9 @@ http://ext.nicovideo.jp/api/getthumbinfo/{0}
 			<ch_name>{チャンネル名}</ch_name>
 			<ch_icon_url>{チャンネルアイコンのURL}</ch_icon_url>
 		</thumb>
-	</nicovideo_thumb_response>
+		</nicovideo_thumb_response>
 
-###取得に失敗した場合
+### 取得に失敗した場合
 
 	<?xml version="1.0" encoding="UTF-8" ?>
 	<nicovideo_thumb_response status="fail">
@@ -311,14 +316,14 @@ http://ext.nicovideo.jp/api/getthumbinfo/{0}
 確認　on 2017.02.26
 
 
-#ランキング取得
+# ランキング取得
 
 
 ログイン不要で以下のようなRSS(実態はXML)で取得できる
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/ranking/{0}/{1}/{2}?rss=2.0
+<http://www.nicovideo.jp/ranking/{0}/{1}/{2}?rss=2.0>
 
 {0} : ランキング種類パラメータ、どの値で動画をソートしてランキングを生成するか(省略不可)    
 {1} : 対象期間パラメータ（省略可）  
@@ -390,28 +395,28 @@ http://www.nicovideo.jp/ranking/{0}/{1}/{2}?rss=2.0
 * {0}を省略する、または不正な値を渡すとRSSではなくランキングページのHTMLが返ってくる
 
 
-###Method
+### Method
 
  **GET**
 
-###Response
+### Response
 
 	<?xml version="1.0" encoding="utf-8"?>
-	<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"
 		<channel>
 			<title>{指定したカテゴリ名}の{指定したランキング種類名}ランキング({指定した期間名})‐ニコニコ動画</title>
-			<link>http://www.nicovideo.jp/ranking/{0}/{期間パラメータ}/{カテゴリパラメータ}</link>
+			<link>http://www.nicovideo.jp/ranking/{0}/{期間パラメータ}/{カテゴリパラメータ}</link
 			<description>{ランキングの更新時刻に関する説明}</description>
 			<pubDate>{ランキング発行日時＊}</pubDate>
 			<lastBuildDate>{？<pubDate>要素と同じ場合しか確認できなかった}</lastBuildDate>
 			<generator>ニコニコ動画</generator>
 			<language>ja-jp</language>
 			<copyright>(c) DWANGO Co., Ltd.</copyright>
-			<docs>http://blogs.law.harvard.edu/tech/rss</docs>
-			<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/ranking/{0}/{1}/{2}?rss=2.0"/>
+			<docs>http://blogs.law.harvard.edu/tech/rss</docs
+			<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/ranking/{0}/{1}/{2}?rss=2.0"/
 			<item>
         		<title>第{順位1~100}位：{動画タイトル}</title>
-        		<link>http://www.nicovideo.jp/watch/{動画ＩＤ}</link>
+        		<link>http://www.nicovideo.jp/watch/{動画ＩＤ}</link
         		<guid isPermaLink="false">.....</guid>
         		<pubDate>{ランキング発行日時＊}</pubDate>
         		<description>
@@ -463,17 +468,17 @@ http://www.nicovideo.jp/ranking/{0}/{1}/{2}?rss=2.0
 [[ニコ★リブ]ニコニコ解析メモ](https://ja.osdn.net/projects/nicolib/wiki/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E8%A7%A3%E6%9E%90%E3%83%A1%E3%83%A2)   
 確認　on 2017.02.26
 
-#マイリストグループの取得
+# マイリストグループの取得
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylistgroup/list
+<http://www.nicovideo.jp/api/mylistgroup/list>
 
-###Method
+### Method
 
 **GET**
 
-###Response
+### Response
 
 	{
 	"mylistgroup":
@@ -497,7 +502,7 @@ http://www.nicovideo.jp/api/mylistgroup/list
 
 * JSON形式だが2byte文字はUTF-16にエンコードされているので適宜でコードする
 
-* 日時の表現形式はUNIX時間(long)
+* 日時の表現形式はUNIX時間(ただし単位は秒)
 
 * ``"update_time"``は動画を追加しても変わらない
 
@@ -540,16 +545,16 @@ http://www.nicovideo.jp/api/mylistgroup/list
 
 逆にマイリスＩＤからこれらパラメータを詳細に取得もできる
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylistgroup/get
+<http://www.nicovideo.jp/api/mylistgroup/get>
 
-###Method
+### Method
 
 **POST**  
-postするパラメータは　group_id={マイリスＩＤ}   だけ
+postするパラメータは　`group_id={マイリスＩＤ} `  だけ
 
-###Response
+### Response
 
 マイリス要素の配列が目的のマイリス要素になっただけのJSON
 
@@ -571,22 +576,22 @@ postするパラメータは　group_id={マイリスＩＤ}   だけ
 
 確認　on 2017.02.26
 
-#マイリストの取得
+# マイリストの取得
 
 ##1. RSSで取得
 
 ログインした状態で以下のようなRSSを取得する  
 ただし、公開マイリスはログインしていなくても他ユーザでログインしていても自由に参照できる
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/mylist/{マイリスＩＤ}?rss=2.0
+<http://www.nicovideo.jp/mylist/{マイリスＩＤ}?rss=2.0>
 
-###Method	
+### Method	
 
 **GET**
 
-###Response
+### Response
 
 基本的にはランキングのRSSと同様の形式
 
@@ -594,11 +599,11 @@ http://www.nicovideo.jp/mylist/{マイリスＩＤ}?rss=2.0
 	<?xml version="1.0" encoding="utf-8"?>
 	<rss version="2.0"
 	     xmlns:dc="http://purl.org/dc/elements/1.1/"
-	     xmlns:atom="http://www.w3.org/2005/Atom">
+	     xmlns:atom="http://www.w3.org/2005/Atom"
 		<channel>
 	    	<title>マイリスト {マイリス名}‐ニコニコ動画</title>
-	    	<link>http://www.nicovideo.jp/mylist/{マイリスＩＤ}</link>
-	    	<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/mylist/{マイリスＩＤ}?rss=2.0"/>
+	    	<link>http://www.nicovideo.jp/mylist/{マイリスＩＤ}</link
+	    	<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/mylist/{マイリスＩＤ}?rss=2.0"/
 	    	<description>{マイリス説明}</description>
 	    	<pubDate>{マイリス生成日時}</pubDate>
 	    	<lastBuildDate>{何かの日時}</lastBuildDate>
@@ -606,10 +611,10 @@ http://www.nicovideo.jp/mylist/{マイリスＩＤ}?rss=2.0
 	    	<dc:creator>{ユーザ名}</dc:creator>
 	    	<language>ja-jp</language>
 	    	<copyright>(c) DWANGO Co., Ltd.</copyright>
-	    	<docs>http://blogs.law.harvard.edu/tech/rss</docs>
+	    	<docs>http://blogs.law.harvard.edu/tech/rss</docs
 	    	<item>
 	      		<title>{動画タイトル}</title>
-	      		<link>http://www.nicovideo.jp/watch/{動画ＩＤ}</link>
+	      		<link>http://www.nicovideo.jp/watch/{動画ＩＤ}</link
 	      		<guid isPermaLink="false">......</guid>
 	      		<pubDate>{マイリスへの登録日時}</pubDate>
 	      		<description>
@@ -639,44 +644,44 @@ http://www.nicovideo.jp/mylist/{マイリスＩＤ}?rss=2.0
 * マイリス生成・登録日時の表示形式は"EEE, dd MMM yyyy HH:mm:ss Z"、曜日と月は英語略表記　
 * 動画投稿日時の表示形式は　"yyyy'年'MM'月'dd'日' HH：mm：ss"
 
-###取得に失敗した場合
+### 取得に失敗した場合
 
-####(1)ログインしていない、または他ユーザの非公開マイリスを取得しようとした場合
+#### (1)ログインしていない、または他ユーザの非公開マイリスを取得しようとした場合
 
 	<?xml version="1.0" encoding="utf-8"?>
 	<rss version="2.0"
 	     xmlns:dc="http://purl.org/dc/elements/1.1/"
-	     xmlns:atom="http://www.w3.org/2005/Atom">
+	     xmlns:atom="http://www.w3.org/2005/Atom"
 		<channel>
 			<title>マイリスト‐ニコニコ動画</title>
-	    	<link>http://www.nicovideo.jp/</link>
-	    	<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/mylist/{渡したＩＤ}?rss=2.0"/>
+	    	<link>http://www.nicovideo.jp/</link
+	    	<atom:link rel="self" type="application/rss+xml" href="http://www.nicovideo.jp/mylist/{渡したＩＤ}?rss=2.0"/
 	    	<description>このマイリストは非公開に設定されています。</description>
 	    	<generator>ニコニコ動画</generator>
 	    	<language>ja-jp</language>
 	    	<copyright>(c) DWANGO Co., Ltd.</copyright>
-	    	<docs>http://blogs.law.harvard.edu/tech/rss</docs>
+	    	<docs>http://blogs.law.harvard.edu/tech/rss</docs
 		</channel>
 	</rss>
 
-####(2)存在しない不正なマイリスＩＤをクエリに渡した
+#### (2)存在しない不正なマイリスＩＤをクエリに渡した
 
 "ページが見つかりません"ページのHTMLが返る
 
-##2. JSONで取得する
+## 2. JSONで取得する
 
 各動画の統計情報やスレッドＩＤ，登録時のコメントなど取得できるフィールドが多い
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylist/list
+<http://www.nicovideo.jp/api/mylist/list>
 
-###Method
+### Method
  
 **POST**  
-postするパラメータは　group_id={マイリスＩＤ}
+postするパラメータは　`group_id={マイリスＩＤ}`
 
-###Response
+### Response
 
 後述の＜とりあえずマイリスの取得＞と同じ形式  
 また、失敗時のレスポンスは後述の＜マイリスト・とりあえずマイリストの編集＞参照  
@@ -688,19 +693,19 @@ postするパラメータは　group_id={マイリスＩＤ}
 [ニコニコ解析メモ](https://ja.osdn.net/projects/nicolib/wiki/%E3%83%8B%E3%82%B3%E3%83%8B%E3%82%B3%E8%A7%A3%E6%9E%90%E3%83%A1%E3%83%A2)  
 確認　on 2017.02.26
 
-#とりあえずマイリスの取得
+# とりあえずマイリスの取得
 
 ログイン状態で以下にアクセス
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/deflist/list
+<http://www.nicovideo.jp/api/deflist/list>
 
-###Method
+### Method
 
 **GET**
 
-###Response
+### Response
 
 	{
 	"mylistitem":[
@@ -734,7 +739,7 @@ http://www.nicovideo.jp/api/deflist/list
 
 * JSON形式だが2byte文字はUTF-16にエンコードされているので適宜デコードする
 
-* 日時の表現形式はUNIX時間(long)
+* 日時の表現形式はUNIX時間(単位は秒)
 
 * "update_time"は動画を追加しても変わらない
 
@@ -754,26 +759,27 @@ http://www.nicovideo.jp/api/deflist/list
 [あたご型護衛艦日記](http://d.hatena.ne.jp/aTaGo/20100811/1281552243)  
 確認　on 2017.02.26
 
-#マイリスト・とりあえずマイリストの編集
+# マイリスト・とりあえずマイリストの編集
 
 以下の一連の作業にはログインが必要で  
 まず変更を加えるのに必要なトークン（"NicoAPI.token"）を取得する  
 この時必ずしも注目している動画のＩＤを用いなくても構わない
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/mylist_add/video/{0}  
-	{0} : なんでもいいから動画ＩＤ
+<http://www.nicovideo.jp/mylist_add/video/{0}> 
+ 
+{0} : なんでもいいから動画ＩＤ
 
-###Method
+### Method
 
 **GET**
 
-###Response
+### Response
 
 マイリス登録ページのHTMLが返されるので  
 
-    NicoAPI.token = '{token}';
+    `NicoAPI.token = '{token}';`
 
 を探せばトークンを取得完了  
 
@@ -803,118 +809,123 @@ http://www.nicovideo.jp/mylist_add/video/{0}
 |パラメータの値が不正または必要なパラメータが欠けている|PARAMERROR|パラメータエラー|
 |トークンが古い|EXPIRETOKEN|期限切れのトークンです|
 
-##1. とりあえずマイリスへの登録
+## 1. とりあえずマイリスへの登録
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/deflist/add
+<http://www.nicovideo.jp/api/deflist/add>
 
-###Method
+### Method
 
 **POST**  
 	次のパラメータをPOSTする  
-	item_id={1}  description={2}  token={3}  
-	{1} : 追加したい動画のスレッドＩＤ（動画ＩＤではない）  
-	{2} : コメント（省略可能）  
-	{3} : NicoAPI.token
+	`item_id={1}  description={2}  token={3}  `
+	
+{1} : 追加したい動画のスレッドＩＤ（動画ＩＤではない）  
+{2} : コメント（省略可能）  
+{3} : NicoAPI.token
 
-###Response
+### Response
 
 成功時には以下のJSONが返る  
 ``{"status":"ok"}``
 
-##2. マイリスへの登録
+## 2. マイリスへの登録
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylist/add
+<http://www.nicovideo.jp/api/mylist/add>
 
-###Method
+### Method
 
 **POST**
 	POSTするパラメータはとりあえずマイリスの場合とほぼ同様だが、  
 	登録先のマイリスをＩＤで指定する  
-	item_id={1}  description={2}  token={3}  gruop_id={4}  
-	{1} : 追加したい動画のスレッドＩＤ（動画ＩＤではない）  
-	{2} : コメント（省略可能）  
-	{3} : NicoAPI.token    
-	{4} : 登録先のマイリスID
+	`item_id={1}  description={2}  token={3}  gruop_id={4}  `
+	
+{1} : 追加したい動画のスレッドＩＤ（動画ＩＤではない）  
+{2} : コメント（省略可能）  
+{3} : NicoAPI.token    
+{4} : 登録先のマイリスID
 
-###Response
+### Response
 
 成功時には以下のJSONが返る  
 ``{"status":"ok"}``
 
-##3. マイリスの追加
+## 3. マイリスの追加
 
 どの動画でもいいから、登録時と同じ要領でNicoAPI.tokenを適当に取ってくる
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylistgroup/add
+<http://www.nicovideo.jp/api/mylistgroup/add>
 
-###Method
+### Method
 
 **POST**  
 	POSTするパラメータ  
-	token={3}  name={5}  pulic={6}  icon_id={7}  default_sort={8}  description={9}  
-	{3} : NicoAPI.token  
-	{5} : マイリス名（既存マイリス名と重複可能、空文字ＯＫ）  
-	{6} : 公開設定 0:false 1:true  
-	{7} : アイコンの指定(int)  
-	{8} : ソートパラメータ(int)  
-	{9} : マイリストの説明（空文字可能、パラメータ自体省略可能）  
+	`token={3}  name={5}  pulic={6}  icon_id={7}  default_sort={8}  description={9}  `
+	
+{3} : NicoAPI.token  
+{5} : マイリス名（既存マイリス名と重複可能、空文字ＯＫ）  
+{6} : 公開設定 0:false 1:true  
+{7} : アイコンの指定(int)  
+{8} : ソートパラメータ(int)  
+{9} : マイリストの説明（空文字可能、パラメータ自体省略可能）  
 	＊パラメータの詳細は＜マイリスの取得＞参照
 
-###Response
+### Response
 
 成功するとマイリスＩＤを教えてくれる  
 ``{"id":{マイリスＩＤ},"status":"ok"}``
 
-##4. とりあえずマイリスの動画情報編集
+## 4. とりあえずマイリスの動画情報編集
 
 各動画の説明(コメント)を上書きできる  
 対象の動画のNicoAPI.tokenを用意してから以下のようにする
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/deflist/update
+<http://www.nicovideo.jp/api/deflist/update>
 
-###Method
+### Method
 
 **POST**  
 	POSTするパラメータ  
-	item_id={1}  token={3}  description={2}  
-	{1} : 対象動画のスレッドＩＤ  
-	{3} : NicoAPI.token  
-	{2} : とりあえずマイリストでの説明・コメント（空文字可能、パラメータ自体は省略不可）
+	`item_id={1}  token={3}  description={2}  `
+	
+{1} : 対象動画のスレッドＩＤ  
+{3} : NicoAPI.token  
+{2} : とりあえずマイリストでの説明・コメント（空文字可能、パラメータ自体は省略不可）
 
-###Response
+### Response
 
 成功すると  
 ``{"status":"ok"}``
 
-##5. とりあえずマイリスからの削除
+## 5. とりあえずマイリスからの削除
 
 適当にNicoAPI.token用意してから以下のようにPOST  
 パラメータid_listは二次元配列で扱われるようで、  
 インデックスはそれぞれコンテンツ種類(int),複数指定時の添え字の模様  
 以下のようにまとめて複数も削除できる
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/deflist/delete
+<http://www.nicovideo.jp/api/deflist/delete>
 
-###Method
+### Method
 
 **POST**  
 	POSTするパラメータ  
-	token={3}  id_list[{10}][0]={1}  id_list[{10}][1]={1} .....  
-	{1} : 対象動画のスレッドＩＤ  
-	{3} : NicoAPI.token  
-	{10} : コンテンツ種類(int) 動画:0
+	`token={3}  id_list[{10}][0]={1}  id_list[{10}][1]={1} .....  `
+	
+{1} : 対象動画のスレッドＩＤ  
+{3} : NicoAPI.token  
+{10} : コンテンツ種類(int) 動画:0
 
-###Reponse
+### Reponse
 
 ``{"delete_count":{11},"status":"ok"}``
 
@@ -922,30 +933,31 @@ http://www.nicovideo.jp/api/deflist/delete
 パラメータの形式が適正でも削除済みや存在しない動画スレッドＩＤを渡して失敗すると0
 
 パラメータid_listの配列インデックスを囲む角括弧がおかしいと  
-500 Internal Server Error　　を投げる
+`500 Internal Server Error`　　を投げる
 
-##6. とりあえずマイリスからの移動
+## 6. とりあえずマイリスからの移動
 
 削除と同じ要領で複数指定可能
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/deflist/move
+<http://www.nicovideo.jp/api/deflist/move>
 
-###Method
+### Method
 
 **POST**  
 	POSTするパラメータ  
-	token={3}  target_group_id={12}  id_list[{10}][0]={1}  id_list[{10}][1]={1} .....  
-	{1} : 対象動画のスレッドＩＤ  
-	{3} : NicoAPI.token  
-	{10} : コンテンツ種類(int) 動画:0  
-	{12} : 対象マイリスＩＤ  
+	`token={3}  target_group_id={12}  id_list[{10}][0]={1}  id_list[{10}][1]={1} .....  `
+	
+{1} : 対象動画のスレッドＩＤ  
+{3} : NicoAPI.token  
+{10} : コンテンツ種類(int) 動画:0  
+{12} : 対象マイリスＩＤ  
 
-###Reponse
+### Reponse
 
 	{
-	"matches":{			##検出された移動元動画
+	"matches":{			## 検出された移動元動画
 		"item":[
 			{
 			"type":{10},
@@ -954,7 +966,7 @@ http://www.nicovideo.jp/api/deflist/move
 			........
 		]
 	},
-	"duplicates":{		##検出された移動元と先での重複動画
+	"duplicates":{		## 検出された移動元と先での重複動画
 		"item":[
 			{
 			"type":{10},
@@ -963,7 +975,7 @@ http://www.nicovideo.jp/api/deflist/move
 			........
 		]
 	},
-	"targets"{			##移動した動画
+	"targets"{			## 移動した動画
 		"item":[
 			{
 			"type":{10},
@@ -975,78 +987,81 @@ http://www.nicovideo.jp/api/deflist/move
 	"status":"ok"
 	}
 
-ステータスコードが"ok"でも重複などの関係で実は移動に失敗している可能性もあるので注意  
+ステータスコードが`ok`でも重複などの関係で実は移動に失敗している可能性もあるので注意  
 実在しない、マイリスに存在しない不正なスレッドＩＤを指定しても"matches"されないだけでステータスは"ok"
 
-##7. とりあえずマイリスからの複製
+## 7. とりあえずマイリスからの複製
 
 移動と全く同じ作業、唯一の違いはPOST先のみ
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/deflist/copy
+<http://www.nicovideo.jp/api/deflist/copy>
 
-##8. マイリストの編集
+## 8. マイリストの編集
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylistgroup/update
+<http://www.nicovideo.jp/api/mylistgroup/update>
 
-###Method
+### Method
 **POST**  
 	POSTするパラメータ  
-	token={3}  name={5}  public={6}  icon_id={7}  default_sort={8}  description={9}  group_id={12}   
-	{3} : NicoAPI.token  
-	{5} : マイリス名（既存マイリス名と重複可能、空文字可能、パラメータ自体省略可能）  
-	{6} : 公開設定 0:false 1:true（パラメータ省略可能）  
-	{7} : アイコンの指定(int)（パラメータ省略可能）  
-	{8} : ソートパラメータ(int)（パラメータ省略可能）  
-	{9} : マイリストの説明（空文字可能、パラメータ自体省略可能）   
-	{12} : 対象マイリスＩＤ  
+	`token={3}  name={5}  public={6}  icon_id={7}  default_sort={8}  description={9}  group_id={12}   `
+	
+{3} : NicoAPI.token  
+{5} : マイリス名（既存マイリス名と重複可能、空文字可能、パラメータ自体省略可能）  
+{6} : 公開設定 0:false 1:true（パラメータ省略可能）  
+{7} : アイコンの指定(int)（パラメータ省略可能）  
+{8} : ソートパラメータ(int)（パラメータ省略可能）  
+{9} : マイリストの説明（空文字可能、パラメータ自体省略可能）   
+{12} : 対象マイリスＩＤ  
 	＊パラメータの詳細は＜マイリスの取得＞参照  
 	＊{5}~{9}全て省略するとパラメータエラーになる  
 
-###Reponse
+### Reponse
 
 成功すると  
 ``{"status":"ok"}``
 
-##9. マイリスの削除
+## 9. マイリスの削除
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylistgroup/delete
+<http://www.nicovideo.jp/api/mylistgroup/delete>
 
-###Method
+### Method
 
 **POST**  
 	POSTするパラメータ  
-	token={3}  group_id={12}   
-	{3} : NicoAPI.token  
-	{12} : 対象マイリスID
+	`token={3}  group_id={12}   `
+	
+{3} : NicoAPI.token  
+{12} : 対象マイリスID
 
-###Reponse
+### Reponse
 
 成功すると  
 ``{"status":"ok"}``
 
-##10. マイリス内の動画をソート
+## 10. マイリス内の動画をソート
 
-パラメータgroup_id_listは一次元配列で扱われるようで、以下のように複数のマイリス内をまとめてソートできる
+パラメータ`group_id_list`は一次元配列で扱われるようで、以下のように複数のマイリス内をまとめてソートできる
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylistgroup/sort
+<http://www.nicovideo.jp/api/mylistgroup/sort>
 
-###Method
+### Method
 
 **POST**  
 	POSTするパラメータ  
-	token={3}  group_id_list[0]={12}  group_id_list[1]={12} ........  
-	{3} : NicoAPI.token  
-	{12} : 対象マイリスＩＤ
+	`token={3}  group_id_list[0]={12}  group_id_list[1]={12} ........  `
+	
+{3} : NicoAPI.token  
+{12} : 対象マイリスＩＤ
 
-###Reponse
+### Reponse
 
 成功すると
 
@@ -1055,48 +1070,50 @@ http://www.nicovideo.jp/api/mylistgroup/sort
 	"status":"ok"
 	}
 
-##11. マイリスの動画情報編集
+## 11. マイリスの動画情報編集
 
 登録時に添えるコメントを編集できる
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylist/update
+<http://www.nicovideo.jp/api/mylist/update>
 
-###Method
+### Method
 
 **POST**  
 	POSTするパラメータ   
-	item_id={1}  description={2}  token={3}  item_type={10}  group_id={12}   
-	{1} : 対象動画のスレッドＩＤ   
-	{2} : マイリストでの説明・コメント（空文字可能、パラメータ自体は省略不可）  
-	{3} : NicoAPI.token   
-	{10} : コンテンツ種類(int) 動画:0  
-	{12} : 対象マイリスID
+	`item_id={1}  description={2}  token={3}  item_type={10}  group_id={12}  ` 
+	
+{1} : 対象動画のスレッドＩＤ   
+{2} : マイリストでの説明・コメント（空文字可能、パラメータ自体は省略不可）  
+{3} : NicoAPI.token   
+{10} : コンテンツ種類(int) 動画:0  
+{12} : 対象マイリスID
 
-###Reponse
+### Reponse
 
 成功すると``{"status":"ok"}``
 
-##12. マイリスからの動画削除
+## 12. マイリスからの動画削除
 
 とりあえずマイリスと同じ要領で複数指定可能
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylist/move
+<http://www.nicovideo.jp/api/mylist/move>
 
-###Method
+### Method
 
 **POST**  
 	POSTするパラメータ   
-	token={3}  group_id={12}  id_list[{10}][0]={1}  id_list[{10}][1]={1}......  
-	{1} : 対象動画のスレッドＩＤ  
-	{3} : NicoAPI.token  
-	{10} : コンテンツ種類(int) 動画:0  
-	{12} : 対象マイリスＩＤ
+	`token={3}  group_id={12}  id_list[{10}][0]={1}  id_list[{10}][1]={1}......  `
+	
+{1} : 対象動画のスレッドＩＤ  
+{3} : NicoAPI.token  
+{10} : コンテンツ種類(int) 動画:0  
+{12} : 対象マイリスＩＤ
 
-###Reponse
+### Reponse
 
 ``{"delete_count":{11},"status":"ok"}``
 
@@ -1105,37 +1122,38 @@ http://www.nicovideo.jp/api/mylist/move
 一つでも動画の削除に成功すると渡したスレッドＩＤの数がそのまま返るのを確認。  
 これは一つずつ削除するのが無難（一方とりあえずマイリスでは大丈夫そう）  
 
-##13. マイリスから別マイリスへの動画移動
+## 13. マイリスから別マイリスへの動画移動
 
 とりあえずマイリスと同じ要領
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylist/delete
+<http://www.nicovideo.jp/api/mylist/delete>
 
-###Method
+### Method
 
 **POST**  
 	POSTするパラメータ  
-	token={3}  group_id={12}  target_group_id={13}  id_list[{10}][0]={1}  id_list[{10}][1]={1}......  
-	{1} : 対象動画のスレッドＩＤ  
-	{3} : NicoAPI.token  
-	{10} : コンテンツ種類(int) 動画:0  
-	{12} : 移動元マイリスＩＤ  
+	`token={3}  group_id={12}  target_group_id={13}  id_list[{10}][0]={1}  id_list[{10}][1]={1}......  `
+	
+{1} : 対象動画のスレッドＩＤ  
+{3} : NicoAPI.token  
+{10} : コンテンツ種類(int) 動画:0  
+{12} : 移動元マイリスＩＤ  
 	{13] : 移動先マイリスＩＤ  
 
-###Reponse
+### Reponse
 
 とりあえずマイリスからの移動と全く同じ。  
 やはり、移動に失敗していてもステータスが"ok"になるから注意  
 
-##14. マイリスから別マイリスへの動画複製
+## 14. マイリスから別マイリスへの動画複製
 
 移動と全く同じ作業、唯一の違いはPOST先のみ
 
-###RequestURL
+### RequestURL
 
-http://www.nicovideo.jp/api/mylist/copy
+<http://www.nicovideo.jp/api/mylist/copy>
 
 
 ***
@@ -1153,20 +1171,22 @@ http://www.nicovideo.jp/api/mylist/copy
 [あたご型護衛艦日記](http://d.hatena.ne.jp/aTaGo/20100811/1281552243)  
 確認　on 2017.02.26-27
 
-#関連動画の取得
+# 関連動画の取得
 
 ログイン不要で以下からおすすめ動画を取得
 
-###RequestURL
+### RequestURL
 
-http://flapi.nicovideo.jp/api/getrelation?page={0}&video={3}  
-		{0} : 整数、詳細不明  
-		{3} : 動画ＩＤ，またはスレッドＩＤ
-###Method
+<http://flapi.nicovideo.jp/api/getrelation?page={0}&video={3}>  
+
+{0} : 整数、詳細不明  
+{3} : 動画ＩＤ，またはスレッドＩＤ
+		
+### Method
 
 **GET**
 
-###Response
+### Response
 
 	<related_video status="ok">
 		<total_count>{(int)??}</total_count>
@@ -1174,7 +1194,7 @@ http://flapi.nicovideo.jp/api/getrelation?page={0}&video={3}
 		<data_count>{(int)取得した動画数}</data_count>
 		<type>recommend</type>
 		<video>
-			<url>http://www.nicovideo.jp/watch/{動画ＩＤ}</url>
+			<url>http://www.nicovideo.jp/watch/{動画ＩＤ}</url
 			<thumbnail>{動画サムネイル画像URL}</thumbnail>
 			<title>{動画タイトル}</title>
 			<view>{再生数}</view>
@@ -1186,7 +1206,7 @@ http://flapi.nicovideo.jp/api/getrelation?page={0}&video={3}
 		.............
 	</related_video>
 
-＊日時の表現形式はUNIX時間(long)
+＊日時の表現形式はUNIX時間(単位は秒)
 
 不正な動画ＩＤなど指定して失敗すると
 
@@ -1199,15 +1219,18 @@ http://flapi.nicovideo.jp/api/getrelation?page={0}&video={3}
 
 ＊以下のようにソート方法を指定できるらしい情報もあったが確認できなかった。
 
-RequestURL; http://flapi.nicovideo.jp/api/getrelation?page={0}&sort={1}&order={2}&video={3}  
-		{1} : ソートパラメータ p:おすすめ度　r:コメント数　v:再生数 m:マイリス数 f:投稿日時  
-		{2} : ソートの順序 d:降順 a:昇順
+### RequestURL
+
+<http://flapi.nicovideo.jp/api/getrelation?page={0}&sort={1}&order={2}&video={3} >
+
+{1} : ソートパラメータ p:おすすめ度　r:コメント数　v:再生数 m:マイリス数 f:投稿日時  
+{2} : ソートの順序 d:降順 a:昇順
 	
 参考；  
 [[Hatena::Diary]ニコニコ動画のAPIのメモ](http://d.hatena.ne.jp/picas/20080202/1201955339)  
 確認 on 2017.02.27
 
-#動画検索
+# 動画検索
 
 数少ない公開API『スナップショット検索API v2』 を使う
 
@@ -1215,15 +1238,16 @@ RequestURL; http://flapi.nicovideo.jp/api/getrelation?page={0}&sort={1}&order={2
 
 簡単にメモ書き
 
-###RequestURL
+### RequestURL
 
-http://api.search.nicovideo.jp/api/v2/snapshot/video/contents/search
+<http://api.search.nicovideo.jp/api/v2/snapshot/video/contents/search>
 
-###Method
+### Method
 
 **POST**  
 postするパラメータ（クエリに＆で連結してGETしてもいい）   
-q={0}  targets={1}  fields={2}  filters[{3}][{4}]={5}.... _sort={6}  _offset={7}  _limit={8}  _context={9}
+
+`q={0}  targets={1}  fields={2}  filters[{3}][{4}]={5}.... _sort={6}  _offset={7}  _limit={8}  _context={9}`
 
 {0} : 検索キーワード　以下の書式に従うこと  
 and検索：半角空白で連結  
@@ -1237,16 +1261,17 @@ not検索："-"をキーワードの前に連結（間に空白は入れない�
 {1}で指定されたフィールドに対して検索され、{2}の値をＪＳＯＮで返される  
 複数を指定するには、","半角カンマで区切る  
 フィールド値；  
-contentId,title,description,tags,categoryTags,viewCounter,mylistCounter,  
-commentCounter,startTime,lastCommentTime,lengthSenconds
+`contentId,title,description,tags,categoryTags,viewCounter,mylistCounter,commentCounter,startTime,lastCommentTime,lengthSenconds`
   
 {3,4,5}:フィルター指定	（省略可能）  
 {3} : フィルター対象のフィールド  
 {4} : フィルターパラメータ    
 {5} : フィルター検索の値   
-特定の値に一致するかで検索：filters[field0][0]=val0&filters[field0][1]=val1  
-範囲で検索：filters[field1][gt]=val0&filters[field1][lt]=val1(両端の値は含まず)  
-範囲の値も含めたい場合gteとlteを使用します
+特定の値に一致するかで検索：`filters[field0][0]=val0&filters[field0][1]=val1  `
+
+範囲で検索：`filters[field1][gt]=val0&filters[field1][lt]=val1`(両端の値は含まず)  
+
+範囲の値も含めたい場合`gte`と`lte`を使用します
 
 {6} : レスポンスのソート方法をフィールド値で指定    
 そのまま,または"-"を前に連結すると降順、"+"を連結すると昇順
@@ -1255,7 +1280,7 @@ commentCounter,startTime,lastCommentTime,lengthSenconds
 {8} : 最大レスポンス数　（省略可能）  
 {9} : アプリケーション名
 
-###Response
+### Response
 
 	{
 	"meta":{
@@ -1281,20 +1306,20 @@ commentCounter,startTime,lastCommentTime,lengthSenconds
 ＊日時の表示形式はISO 8601の拡張形"yyyy-MM-dd'T'HH:mm:ss'+90:00'"  
 　タイムゾーンは固定の模様？
 
-#getFlv API
+# getFlv API
 
 スレッドＩＤやコメント取得に必要なメッセージサーバーURLなどを取得する  
 ログインが必要
 
-###RequestURL
+### RequestURL
 
-http://flapi.nicovideo.jp/api/getflv/{動画ＩＤ}
+<http://flapi.nicovideo.jp/api/getflv/{動画ＩＤ}>
 
-###Method
+### Method
 
 **GET**
 
-###Response
+### Response
 
 	thread_id={動画スレッドＩＤ}
 	&l={動画長さ秒}
@@ -1325,11 +1350,11 @@ http://flapi.nicovideo.jp/api/getflv/{動画ＩＤ}
 
 失敗した場合のレスポンス
 
-####(1)不正なクエリ；
+#### (1)不正なクエリ；
 
 ``error=invalid_thread&done=true``
 
-####(2)ログインしていない；
+#### (2)ログインしていない；
 
 ``closed=1&done=true``
 
@@ -1337,27 +1362,113 @@ http://flapi.nicovideo.jp/api/getflv/{動画ＩＤ}
 [[MineAPの（開発）日記]getflvの戻り値についてまとめ](http://d.hatena.ne.jp/MineAP/20100819/1282201560)  
 確認　on 2017.02.27
 
-#コメントの取得
+## 公式動画の場合
+
+なお、公式動画の場合はこのＡＰＩからは取得できないので、
+ログイン状態で得た視聴ページのＨＴＭＬを解析すると、同様のflvInfoを取得できる。
+
+### RequestURL
+
+<http://www.nicovideo.jp/watch/{動画ＩＤ,so*****}>
+
+### Method
+
+**GET**
+
+### Response
+
+動画視聴ページのHTMLテキスト
+
+このHTMLの`<body>`タグの近くにある以下のような部分を抽出する。
+ただし、XMLエスケープやURLエンコード、Unicodeなどを適宜デコードする必要があり、
+デコード前は改行もなくやたら長い謎のコード列で分かりにくい。
+
+	<body class="ja-jp area-JP no_setting_panel size_medium ">
+	<noscript>
+		<iframe 
+			src="https://www.googletagmanager.com/ns.html?id=GTM-KXT7G5G" 
+			height="0" 
+			width="0" 
+			style="display:none;visibility:hidden">
+		</iframe>
+	</noscript>
+	<div 
+		id="watchAPIDataContainer" 
+		style="display:none">
+			{
+			"flashvars":{
+				"community_id":"{??}",
+				"community_global_id":"{??}",
+				"watchAuthKey":"{??}",
+				"flvInfo":"
+					thread_id={動画スレッドＩＤ}&
+					l={動画長さ秒}&
+					url={動画の在処}&
+					ms={メッセージサーバURL}&
+					ms_sub={メッセージサーバURL}&
+					user_id={ユーザID}&
+					is_premium={プレミアム会員か否か 0:false 1:true}&
+					nickname={ユーザ名}&
+					time={通信投稿日時UnixTime(ms)}&
+					done={???}&
+					ng_rv={?}&
+					isSMSB={?}&
+					needs_key=1&
+					optional_thread_id={?}&
+					hms={??}&
+					hmsp={??}&
+					hmst=440&
+					hmstk={??}&
+					userkey={?????}",
+				"isDmc":0,
+				"isBackComment":null,
+				............................
+
+
+# コメントの取得
 
 メッセージサーバと通信するのでそのURLをgetFlvAPIで取得すること  
 このメッセージサーバURL取得にはログイン必須だが、  
 サーバとの通信にログインは要らない。  
 
-##1. GETで直近をXMLで取得する
+ただし、公式動画の場合はthreadkeyとforce_184のパラメータを与える必要があり、
+この二つの値は別途次のＡＰＩから取得する。できるだけ新しい値を利用する。
 
-###RequestURL
+### RequestURL
 
-{0}/thread?version=20090904&thread={1}&res_from=-{2}  
-		{0} : メッセージサーバURL  
-		{1} : 対象の動画スレッドＩＤ   
-		{2} : 最大レスポンス数（最大直近1000コメ）   
-		こんな感じになる；http://msg.nicovideo.jp/10/api/thread?version=20090904&thread=1173108780&res_from=-100
+<http://flapi.nicovideo.jp/api/getthreadkey?thread={スレッドＩＤ}>
 
-###Method
+### Method
 
 **GET**
 
-###Response
+### Response
+
+次の一行の文字列だけ
+（ログイン不要の模様。非公式動画だとレスポンスは空）
+
+`threadkey={5}&force_184={6}`
+	
+
+## 1. GETで直近をXMLで取得する
+
+### RequestURL
+
+{0}/thread?version={4}&thread={1}&res_from=-{2}&scores={3}&threadkey={5}&force_184={6}
+
+{0} : メッセージサーバURL  
+{1} : 対象の動画スレッドＩＤ  
+{2} : 最大レスポンス数（最大直近1000コメ）  
+{3} : ＮＧスコアを表示するか 1:true（2以上の値も1で解釈されている模様、省略可能）  
+{4} : 詳細不明のパラメータ　有効値は3つ20090904/20061206/20130701 （うち一つを渡す、省略不可）  
+{5} : threadkeyパラメータ（公式動画のみ、非公式動画の場合は省略）  
+{6} : force_184パラメータ（公式動画のみ、非公式動画の場合は省略）  
+
+### Method
+
+**GET**
+
+### Response
 
 直近のコメントを以下のフォーマットで取得できる
 
@@ -1389,7 +1500,7 @@ http://flapi.nicovideo.jp/api/getflv/{動画ＩＤ}
 	</packet>
 	
 * 匿名性は投稿デフォルト値がtrueなので基本trueでユーザ名は暗号化されている  
-* 日時の表現形式はUNIX時間(long)  
+* 日時の表現形式はUNIX時間(単位は秒)  
 * コマンドに関して
 	以下のコマンド値が半角スペース区切りで得られる
 
@@ -1434,7 +1545,20 @@ http://flapi.nicovideo.jp/api/getflv/{動画ＩＤ}
 	以上が全会員に開かれた基本コマンド  
 	他にもプレミアム会員限定のコマンドが存在するが割愛
 	
-削除されたコメントも残っているから注意
+* ＮＧスコアに関して  
+	値0が最も健全で他ユーザからNGされると値が減少する  
+	この値が大きいほどＮＧされていないコメントであることを意味する  
+	ただし、投稿時に投稿者のＮＧスコアで始まるらしい。  
+	値とＮＧ共有レベルの関係はおおよそ、  
+	
+	|レベル||無|弱|中|強|
+	|:--|:--|:--|:--|:--|:--|
+	|微NG～NG無し|-1000<score<=0|〇|〇|〇|〇|
+	|少NG|-4800<score<=-1000|〇|〇|〇|×|
+	|中NG|-10000<scoee<=-4800|〇|〇|×|×|
+	|多NG|score<=-10000|〇|×|×|×|
+	
+* 削除されたコメントも残っているから注意
 
 	<chat 
 		thread="..."
@@ -1451,31 +1575,37 @@ http://flapi.nicovideo.jp/api/getflv/{動画ＩＤ}
 
 	<?xml version="1.0" encoding="UTF-8"?>
 	<packet>
-		<thread resultcode="{5}" thread="{動画スレッドＩＤ}" server_time="{メッセージサーバとの通信日時}"/>
+		<thread resultcode="{7}" thread="{動画スレッドＩＤ}" server_time="{メッセージサーバとの通信日時}"/>
 	</packet>
 
-{5} : ステータスコード
+{7} : ステータスコード
 
 0 : 成功  
 1 : 動画スレッドＩＤが不正値、または欠損している  
-3 : version値が不正、または欠損している
+3 : version値が不正、または欠損している  
+8,9 : 公式動画の場合で得られることもある、詳細不明
 
-##2. GETで直近をJSONで取得する
+## 2. GETで直近をJSONで取得する
 
 JSONフォーマットでもGETできる
 
-###RequestURL
+### RequestURL
 
-{0}/api.json/thread?version=20090904&thread={1}&res_from=-{2}  
-		{0} : メッセージサーバURL  
-		{1} : 対象の動画スレッドＩＤ  
-		{2} : 最大レスポンス数（最大直近1000コメ、不正な数値だと1000?）  
+{0}/api.json/thread?version={4}&thread={1}&res_from=-{2}&scores={3}&threadkey={5}&force_184={6}
 
-###Method
+{0} : メッセージサーバURL  
+{1} : 対象の動画スレッドＩＤ   
+{2} : 最大レスポンス数（最大直近1000コメ）  
+{3} : ＮＧスコアを表示するか 1:true（2以上の値も1で解釈されている模様、省略可能）  
+{4} : 詳細不明のパラメータ　有効値は3つ20090904/20061206/20130701 （うち一つを渡す、省略不可）   
+{5} : threadkeyパラメータ（公式動画のみ、非公式動画の場合は省略）  
+{6} : force_184パラメータ（公式動画のみ、非公式動画の場合は省略）  
+
+### Method
 
 **GET**
 
-###Response
+### Response
 
 	[
 		{
@@ -1512,48 +1642,33 @@ JSONフォーマットでもGETできる
 	
 各種要素の詳細は1. 参照
 
-##3. POSTで直近コメを取得
+## 3. POSTで直近コメを取得
 
-###RequestURL
+### RequestURL
 
 {0}
 
-###Method
+### Method
 
 **POST**  
 Post対象；  
 
-		<thread res_from="-{2}" version="20061206" scores="{3}" thread="{1}" />
+`<thread res_from="-{2}" version="{4}" scores="{3}" thread="{1}" threadkey="{5}" force_184="{6}" />`
 		
-{0} : メッセージサーバURL  
-{1} : 対象の動画スレッドＩＤ  
+{0} : メッセージサーバURL   
+{1} : 対象の動画スレッドＩＤ   
 {2} : 最大レスポンス数（最大直近1000コメ）  
-{3} : ＮＧスコアを表示するか 1:true（2以上の値も1で解釈されている模様）  
-{4} : 動画長さ（分単位で分未満切り上げ）
+{3} : ＮＧスコアを表示するか 1:true（2以上の値も1で解釈されている模様、省略可能）   
+{4} : 詳細不明のパラメータ　有効値は3つ20090904/20061206/20130701 （うち一つを渡す、省略不可）  
+{5} : threadkeyパラメータ（公式動画のみ、非公式動画の場合は省略）  
+{6} : force_184パラメータ（公式動画のみ、非公式動画の場合は省略）  
 		
-###Response
+### Response
 
 基本的に①と同様のフォーマット  
-ただし、{3}でＮＧスコア取得を設定すると
 
-``score="{NGスコア}" ``
 
-の属性が各コメントの<chat>タグに加わる。
-
-* ＮＧスコアに関して  
-	値0が最も健全で他ユーザからNGされると値が減少する  
-	この値が大きいほどＮＧされていないコメントであることを意味する  
-	ただし、投稿時に投稿者のＮＧスコアで始まるらしい。  
-	値とＮＧ共有レベルの関係はおおよそ、  
-	
-	|レベル||無|弱|中|強|
-	|:--|:--|:--|:--|:--|:--|
-	|微NG～NG無し|-1000<score<=0|〇|〇|〇|〇|
-	|少NG|-4800<score<=-1000|〇|〇|〇|×|
-	|中NG|-10000<scoee<=-4800|〇|〇|×|×|
-	|多NG|score<=-10000|〇|×|×|×|
-
-##4. POSTでコメント取得
+## 4. POSTでコメント取得
 
 以前は直近コメントを順に取得表示する形式が公式でしたが、  
 単位長さ当たり一定数のコメント数を保ちつつ取得する新方式が導入されて  
@@ -1561,31 +1676,50 @@ Post対象；
 
 おそらくこの方法がムラなく全体的にコメントを取得出来て便利
 
-###RequestURL
+### RequestURL
 
 {0}
 
-###Method
+### Method
 
 **POST**  
 Post対象；
 
 		<packet>
-			<thread thread="{1}" version="20090904"  />
-			<thread_leaves scores="{3}" thread="{1}">0-{4}:100,1000</thread_leaves>
+			<thread thread="{1}" version="{4}"  />
+			<thread_leaves scores="{3}" thread="{1}" threadkey="{5}" force_184="{6}">0-{8}:100,1000</thread_leaves>
 		</packet>
 		
-{0} : メッセージサーバURL  
-{1} : 対象の動画スレッドＩＤ  
-{3} : ＮＧスコアを表示するか 1:true  
-{4} : 動画長さ（分単位で分未満切り上げ）
+{0} : メッセージサーバURL   
+{1} : 対象の動画スレッドＩＤ   
+{3} : ＮＧスコアを表示するか 1:true（2以上の値も1で解釈されている模様、省略可能）   
+{4} : 詳細不明のパラメータ　有効値は3つ20090904/20061206/20130701 （うち一つを渡す、省略不可）   
+{5} : threadkeyパラメータ（公式動画のみ、非公式動画の場合は省略）  
+{6} : force_184パラメータ（公式動画のみ、非公式動画の場合は省略）  
+{8} : 動画長さ（分単位で分未満切り上げ、誤った値でも<thread_leaves>タグの値自体を省略してもコメントはとりあえず取得できる）  
 		
-###Response
+### Response
 
 3. と同じ
 
-versionの値に関しては詳細は不明だがコメント取得の確認が取れたのは  
-20090904、20061206
+＊注意
+このＡＰＩの場合のみ`resultCode`の属性をもつ`<thread />`タグを複数含むレスポンスが得られるケースが発見された。
+さらに、公式動画の場合のみ`version`パラメータを省略または不正な値を渡しても、
+`resultCode="3"`と同時に`resultCode="0"`が得られて、コメントも正しく取得できると判明。
+もちろん、versionパラメータを20090904/20061206/20130701から選んで正しく渡してもコメントが得られるが、
+この場合も複数の`resultCode`がレスポンスに紛れている場合があり、取得成功を表す`resultCode="0"`が必ずしも初めに現れるとは限らないので、パースする際には注意が必要。
+(例)  
+
+	< packet>
+		 <thread thread="1484126967" version="20061206" />
+		 <thread_leaves thread="1484126967"  threadkey="{適当なスレッドKey}" force_184="1" >0-24:100,1000</thread_leaves>
+	< /packet>をPOSTすると、
+	< ?xml version="1.0" encoding="UTF-8" ?>
+	< packet>
+		 <thread resultcode="8" thread="1484126967" server_time="1499422572" />
+		 <thread resultcode="0" thread="1484126967" server_time="1499422572" last_res="1370763" ticket="0x6fce3b42" revision="575" click_revision="358" />
+		 ......
+	< /packet>
 
 参考；    
 [[まぢぽん製作所]ニコニコ動画・ニコニコ生放送のコメント取得　備忘録](http://blog.livedoor.jp/mgpn/archives/51886270.html)  
@@ -1593,21 +1727,22 @@ versionの値に関しては詳細は不明だがコメント取得の確認が�
 [[ニコニコ大百科]コメント](http://dic.nicovideo.jp/a/%E3%82%B3%E3%83%A1%E3%83%B3%E3%83%88)  
 確認　on 2017.02.27
 
-#コメントの投稿
+# コメントの投稿
 
 まずは投稿に必要なPostKeyをログイン状態で以下から取得する
 
-###RequestURL
+### RequestURL
 
-http://flapi.nicovideo.jp/api/getpostkey/?version=1&yugi=&device=1&block_no={0}&thread={1}&version_sub=2  
-	{0} : 最新のコメント数/100　（取得時のメタ内のlast_res）  
-	{1} : 対象動画ＩＤ
+<http://flapi.nicovideo.jp/api/getpostkey/?version=1&yugi=&device=1&block_no={0}&thread={1}&version_sub=2>  
 
-###Method
+{0} : 最新のコメント数/100　（取得時のメタ内のlast_res）   
+{1} : 対象動画ＩＤ
+
+### Method
 
 **GET**
 
-###Response
+### Response
 
 ``postkey={6} `` の文字列だけ
 
@@ -1616,11 +1751,11 @@ http://flapi.nicovideo.jp/api/getpostkey/?version=1&yugi=&device=1&block_no={0}&
 
 keyを取得したらＸＭＬをメッセージサーバーにPostする
 
-###RequestURL
+### RequestURL
 
 {メッセージサーバURL}
 
-###Method
+### Method
 
 **POST**  
 post対象
@@ -1644,7 +1779,7 @@ post対象
 {8} : コメント内容  
 ＊PostKeyは最新のものを使うこと
 	
-###Response
+### Response
 
 	<?xml version="1.0" encoding="UTF-8"?>
 	<packet>
@@ -1667,3 +1802,22 @@ status(int): 投稿ステータス
 参考;   
 [[Quiita]ニコニコ動画の動画にコメントを投稿する](http://qiita.com/tor4kichi/items/be55e177f0e4a0753f5d)  
 [[まぢぽん製作所]ニコニコAPI　コメント関連備忘録　ファイナル](http://blog.livedoor.jp/mgpn/archives/51968685.html)
+
+
+# 動画のダウンロード
+
+まず、いわゆる普通の動画視聴ページにアクセスして以下のCookieを取得する
+
+### RequestURL
+
+<http://www.nicovideo.jp/watch/{動画ＩＤ}>
+
+### Method
+
+**GET**
+
+### Response
+
+nicohistoryという名前のCookieが追加されている
+
+この値を付加してgetFlvで得た動画の在処にアクセスして完了
