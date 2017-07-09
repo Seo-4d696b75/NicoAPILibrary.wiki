@@ -225,7 +225,7 @@ Locationには{0}に渡したURLが入っている
 
 確認 on 2017.02.25
 
-# getThumbInfo API
+# getThumbInfoAPI
 
 ログイン不要で動画の基本的な情報をまとめて取得できる。
 
