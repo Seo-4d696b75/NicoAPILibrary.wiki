@@ -1,6 +1,6 @@
 Welcome to the NicoAPILibrary wiki!
 
-##はじめに
+#はじめに
 
 ここではライブラリに関するドキュメントをまとめて管理しています。
 各クラスとそのメソッドの詳細はJavaDocの方を参照してもらうとして、
@@ -18,6 +18,6 @@ Welcome to the NicoAPILibrary wiki!
 予めご承知おきください。
 ***
 
-##目次
+#目次
 
 * [ニコニコ動画API仕様まとめ](API)
