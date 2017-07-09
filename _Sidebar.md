@@ -3,5 +3,5 @@
 * [ログイン](API#ログイン)
 * [ユーザ情報](API#ユーザ情報)
 * [ユーザアイコン画像](API#ユーザアイコン画像)
-* [getThumbInfo API](API#getThumbInfo API)
+* [getThumbInfoAPI](API#getThumbInfoAPI)
 * [ランキング取得](API#ランキング取得)
